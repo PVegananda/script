@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShortScript — Naskah Video Pendek</title>
+<style>
+  /* ─── Reset & Base ─── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:        #f8f7f5;
+    --surface:   #ffffff;
+    --surface2:  #f0efec;
+    --border:    #e2e0dc;
+    --border2:   #ccc9c3;
+    --text:      #1a1916;
+    --text2:     #5a5750;
+    --text3:     #9a968f;
+    --accent-bg: #1a1916;
+    --accent-fg: #ffffff;
+    --green:     #1d6b3a;
+    --green-bg:  #e8f5ee;
+    --red:       #b91c1c;
+    --red-bg:    #fef2f2;
+    --amber:     #92400e;
+    --amber-bg:  #fffbeb;
+    --tag-hook:        #0f4c81;  --tag-hook-bg:        #e8f0fb;
+    --tag-masalah:     #6b21a8;  --tag-masalah-bg:     #f5f3ff;
+    --tag-poin:        #155e2a;  --tag-poin-bg:        #ecfdf5;
+    --tag-kesimpulan:  #7c2d12;  --tag-kesimpulan-bg:  #fff7ed;
+    --tag-cta:         #1e3a5f;  --tag-cta-bg:         #eff6ff;
+    --shadow:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.10), 0 2px 4px rgba(0,0,0,.06);
+    --radius:    10px; --radius-sm: 6px;
+    --font: -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  }
+  [data-theme="dark"] {
+    --bg:        #111110; --surface:   #1c1c1a; --surface2:  #252523;
+    --border:    #2e2d2a; --border2:   #3d3c38;
+    --text:      #f0ede8; --text2:     #a09d96; --text3:     #605d57;
+    --accent-bg: #f0ede8; --accent-fg: #111110;
+    --green: #4ade80; --green-bg: #052e16; --red: #f87171; --red-bg: #2d0a0a;
+    --amber: #fbbf24; --amber-bg: #1c0f00;
+    --tag-hook-bg:#0f1e35;      --tag-hook:#93c5fd;
+    --tag-masalah-bg:#1a0e2e;   --tag-masalah:#c4b5fd;
+    --tag-poin-bg:#052e16;      --tag-poin:#86efac;
+    --tag-kesimpulan-bg:#2d0f06; --tag-kesimpulan:#fdba74;
+    --tag-cta-bg:#0c1a2e;       --tag-cta:#93c5fd;
+  }
+
+  html { font-family: var(--font); font-size: 15px; line-height: 1.6; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; transition: background .2s, color .2s; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+  #app { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ─── Header ─── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 0 24px; height: 56px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    backdrop-filter: blur(12px); box-shadow: var(--shadow);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; letter-spacing: -.02em; }
+  .logo-icon {
+    width: 30px; height: 30px; border-radius: var(--radius-sm);
+    background: var(--accent-bg); color: var(--accent-fg);
+    display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800;
+  }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .btn-icon {
+    background: none; border: 1px solid var(--border); color: var(--text2);
+    border-radius: var(--radius-sm); width: 34px; height: 34px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: .9rem; transition: all .15s; flex-shrink: 0;
+  }
+  .btn-icon:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+
+  /* ─── Layout ─── */
+  main { flex: 1; display: grid; grid-template-columns: 480px 1fr; gap: 0; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .col { padding: 24px; min-height: calc(100vh - 56px); }
+  .col-left { border-right: 1px solid var(--border); overflow-y: auto; max-height: calc(100vh - 56px); position: sticky; top: 56px; }
+  @media (max-width: 900px) {
+    .col { min-height: unset; }
+    .col-left { border-right: none; border-bottom: 1px solid var(--border); position: static; max-height: unset; }
+  }
+
+  .section-title { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin-bottom: 12px; }
+
+  /* ─── Buttons ─── */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text2);
+    border-radius: var(--radius-sm); padding: 6px 12px; font-size: .8rem; font-weight: 500;
+    cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    font-family: var(--font);
+  }
+  .btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+  .btn-primary { background: var(--accent-bg); color: var(--accent-fg); border-color: transparent; }
+  .btn-primary:hover { opacity: .85; }
+  .btn-danger { color: var(--red); border-color: var(--red-bg); }
+  .btn-danger:hover { background: var(--red-bg); }
+  .btn-pdf {
+    background: #1a1916; color: #fff; border-color: transparent;
+    font-weight: 600;
+  }
+  [data-theme="dark"] .btn-pdf { background: #f0ede8; color: #111110; }
+  .btn-pdf:hover { opacity: .85; }
+
+  /* ─── Select ─── */
+  .select-wrap { position: relative; flex: 1; min-width: 140px; }
+  .select-wrap select {
+    appearance: none; width: 100%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); border-radius: var(--radius-sm);
+    padding: 6px 28px 6px 10px; font-size: .8rem; cursor: pointer; font-family: var(--font);
+  }
+  .select-wrap select:focus { outline: none; border-color: var(--border2); }
+  .select-wrap::after {
+    content: ''; position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
+    border: 4px solid transparent; border-top-color: var(--text3); pointer-events: none; margin-top: 2px;
+  }
+
+  /* ─── Hook guide ─── */
+  .hook-guide {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 16px;
+    font-size: .78rem; color: var(--text2); line-height: 1.5; display: none;
+  }
+  .hook-guide.visible { display: block; }
+  .hook-guide strong { color: var(--text); }
+
+  /* ─── Form ─── */
+  .form-grid { display: flex; flex-direction: column; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+  label { font-size: .75rem; font-weight: 600; color: var(--text2); letter-spacing: .01em; }
+  label span { font-weight: 400; color: var(--text3); }
+  input[type=text], textarea {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text);
+    padding: 8px 11px; font-size: .85rem; font-family: var(--font);
+    transition: border-color .15s, box-shadow .15s; resize: vertical;
+  }
+  input[type=text]:focus, textarea:focus {
+    outline: none; border-color: var(--border2); box-shadow: 0 0 0 3px rgba(100,100,90,.08);
+  }
+  textarea { min-height: 64px; }
+  .poin-block {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; background: var(--surface2); display: flex; flex-direction: column; gap: 10px;
+  }
+  .poin-label { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); }
+
+  /* ─── Stats ─── */
+  .stats-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 0; border-top: 1px solid var(--border); margin-top: 6px;
+    font-size: .75rem; color: var(--text3);
+  }
+  .stats-bar strong { color: var(--text2); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: .72rem; font-weight: 600; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red   { background: var(--red-bg);   color: var(--red); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+
+  /* ─── Preview ─── */
+  .preview-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+  .preview-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .preview-empty { border: 1.5px dashed var(--border2); border-radius: var(--radius); padding: 48px 24px; text-align: center; color: var(--text3); font-size: .85rem; line-height: 1.8; }
+
+  /* ─── Scene cards ─── */
+  .script-output { display: flex; flex-direction: column; gap: 10px; }
+  .script-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: 4px; color: var(--text); }
+  .script-topic { font-size: .8rem; color: var(--text3); margin-bottom: 16px; }
+  .scene-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: var(--shadow); }
+  .scene-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--surface2); border-bottom: 1px solid var(--border); }
+  .time-badge { font-family: var(--font-mono); font-size: .7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; background: var(--accent-bg); color: var(--accent-fg); letter-spacing: .02em; }
+  .scene-type { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; }
+  .st-hook      { background: var(--tag-hook-bg);       color: var(--tag-hook); }
+  .st-masalah   { background: var(--tag-masalah-bg);    color: var(--tag-masalah); }
+  .st-poin      { background: var(--tag-poin-bg);       color: var(--tag-poin); }
+  .st-kesimpulan{ background: var(--tag-kesimpulan-bg); color: var(--tag-kesimpulan); }
+  .st-cta       { background: var(--tag-cta-bg);        color: var(--tag-cta); }
+  .scene-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .scene-narasi { font-size: .88rem; color: var(--text); line-height: 1.6; }
+  .scene-popup { font-size: .78rem; color: var(--text2); background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; font-family: var(--font-mono); }
+  .scene-popup-label { font-size: .65rem; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; font-family: var(--font); font-weight: 600; }
+
+  /* ─── AI Prompt ─── */
+  .ai-prompt-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
+  .ai-prompt-box.visible { display: block; }
+  .ai-prompt-box pre { font-family: var(--font-mono); font-size: .78rem; white-space: pre-wrap; color: var(--text2); line-height: 1.7; margin-top: 10px; }
+  .ai-prompt-header { display: flex; align-items: center; justify-content: space-between; }
+  .ai-prompt-header strong { font-size: .8rem; color: var(--text); }
+
+  /* ─── Toast ─── */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--accent-bg); color: var(--accent-fg);
+    padding: 9px 18px; border-radius: 99px; font-size: .82rem; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: all .25s; z-index: 9999;
+    box-shadow: var(--shadow-md); white-space: nowrap;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ─── Mobile tabs ─── */
+  .mobile-tabs { display: none; }
+  @media (max-width: 900px) {
+    .mobile-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 56px; z-index: 90; }
+    .mtab { flex: 1; padding: 10px; text-align: center; font-size: .82rem; font-weight: 600; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--font); }
+    .mtab.active { color: var(--text); border-bottom-color: var(--text); }
+    .col[data-tab]:not(.tab-active) { display: none; }
+  }
+
+  /* ─── Saved indicator ─── */
+  #saved-indicator { font-size: .75rem; color: var(--text3); display: none; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">SS</div>
+      <span>ShortScript</span>
+    </div>
+    <div class="header-right">
+      <span id="saved-indicator">Tersimpan</span>
+      <button class="btn-icon" id="theme-toggle" title="Ganti tema" aria-label="Toggle dark mode">
+        <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-tabs">
+    <button class="mtab active" onclick="switchTab('form')">Form Input</button>
+    <button class="mtab" onclick="switchTab('preview')">Preview</button>
+  </div>
+
+  <main>
+
+    <!-- ═══ KIRI: Form ═══ -->
+    <div class="col col-left" data-tab="form">
+
+      <p class="section-title">Template Cepat</p>
+      <div class="toolbar" style="margin-bottom:8px">
+        <div class="select-wrap">
+          <select id="template-select" onchange="applyTemplate()">
+            <option value="">Pilih Template...</option>
+            <option value="edukasi">Edukasi</option>
+            <option value="bisnis">Bisnis</option>
+            <option value="teknologi">Teknologi</option>
+            <option value="kesehatan">Kesehatan</option>
+            <option value="fakta">Fakta Menarik</option>
+            <option value="storytelling">Storytelling</option>
+            <option value="motivasi">Motivasi</option>
+          </select>
+        </div>
+        <button class="btn btn-danger" onclick="resetForm()">Reset</button>
+      </div>
+      <div class="hook-guide" id="hook-guide"></div>
+
+      <div class="form-grid" id="main-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-judul">Judul Video</label>
+            <input type="text" id="f-judul" placeholder="Cth: 5 Cara Meningkatkan Fokus" oninput="onInput()">
+          </div>
+          <div class="form-group">
+            <label for="f-topik">Topik <span>(kata kunci)</span></label>
+            <input type="text" id="f-topik" placeholder="Cth: Produktivitas" oninput="onInput()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="f-hook">Hook <span>(0–3 detik)</span></label>
+          <textarea id="f-hook" rows="2" placeholder="Kalimat pembuka yang langsung memancing perhatian..." oninput="onInput()"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="f-masalah">Masalah / Konteks <span>(3–8 detik)</span></label>
+          <textarea id="f-masalah" rows="2" placeholder="Jelaskan masalah atau konteks yang relevan..." oninput="onInput()"></textarea>
+        </div>
+        <div class="poin-block">
+          <div class="poin-label">Poin Utama 1 <span style="font-weight:400;color:var(--text3)">(8–18 detik)</span></div>
+          <div class="form-group"><label for="f-poin1">Narasi Poin 1</label><textarea id="f-poin1" rows="2" placeholder="Poin utama pertama..." oninput="onInput()"></textarea></div>
+          <div class="form-group"><label for="f-popup1">Popup Poin 1 <span>(teks singkat di layar)</span></label><input type="text" id="f-popup1" placeholder="Cth: Tidur 7–8 jam sehari" oninput="onInput()"></div>
+        </div>
+        <div class="poin-block">
+          <div class="poin-label">Poin Utama 2 <span style="font-weight:400;color:var(--text3)">(18–28 detik)</span></div>
+          <div class="form-group"><label for="f-poin2">Narasi Poin 2</label><textarea id="f-poin2" rows="2" placeholder="Poin utama kedua..." oninput="onInput()"></textarea></div>
+          <div class="form-group"><label for="f-popup2">Popup Poin 2</label><input type="text" id="f-popup2" placeholder="Cth: Kurangi distraksi digital" oninput="onInput()"></div>
+        </div>
+        <div class="poin-block">
+          <div class="poin-label">Poin Utama 3 <span style="font-weight:400;color:var(--text3)">(28–38 detik)</span></div>
+          <div class="form-group"><label for="f-poin3">Narasi Poin 3</label><textarea id="f-poin3" rows="2" placeholder="Poin utama ketiga..." oninput="onInput()"></textarea></div>
+          <div class="form-group"><label for="f-popup3">Popup Poin 3</label><input type="text" id="f-popup3" placeholder="Cth: Buat jadwal harian" oninput="onInput()"></div>
+        </div>
+        <div class="form-group">
+          <label for="f-kesimpulan">Kesimpulan <span>(38–50 detik)</span></label>
+          <textarea id="f-kesimpulan" rows="2" placeholder="Rangkum inti pesan dari video ini..." oninput="onInput()"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="f-cta">Call to Action <span>(50–60 detik)</span></label>
+          <textarea id="f-cta" rows="2" placeholder="Ajak penonton untuk mengambil tindakan..." oninput="onInput()"></textarea>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <span><strong id="word-count">0</strong> kata</span>
+        <span><strong id="dur-est">0</strong> detik estimasi</span>
+        <span id="dur-badge"></span>
+      </div>
+
+      <div style="margin-top:16px">
+        <button class="btn btn-primary" onclick="toggleAIPrompt()" id="ai-btn">Generate AI Prompt</button>
+        <div class="ai-prompt-box" id="ai-prompt-box">
+          <div class="ai-prompt-header">
+            <strong>Prompt untuk ChatGPT / Claude</strong>
+            <button class="btn" onclick="copyAIPrompt()" style="font-size:.75rem;padding:4px 10px">Salin Prompt</button>
+          </div>
+          <pre id="ai-prompt-text"></pre>
+        </div>
+      </div>
+
+    </div><!-- /col-left -->
+
+    <!-- ═══ KANAN: Preview ═══ -->
+    <div class="col col-right" data-tab="preview">
+
+      <div class="preview-header">
+        <p class="section-title" style="margin:0">Live Preview</p>
+        <div class="preview-actions">
+          <button class="btn" onclick="copyScript()">Salin Naskah</button>
+          <button class="btn" onclick="exportTXT()">Ekspor TXT</button>
+          <button class="btn" onclick="exportMD()">Ekspor MD</button>
+          <button class="btn btn-pdf" onclick="exportPDF()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            Ekspor PDF
+          </button>
+        </div>
+      </div>
+
+      <div id="preview-output">
+        <div class="preview-empty">Mulai mengisi form di sebelah kiri<br>untuk melihat preview naskah secara realtime.</div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ─── Fields ───
+const FIELDS = ['f-judul','f-topik','f-hook','f-masalah','f-poin1','f-popup1','f-poin2','f-popup2','f-poin3','f-popup3','f-kesimpulan','f-cta'];
+
+// ─── Templates ───
+const TEMPLATES = {
+  edukasi: {
+    judul:'Judul Konten Edukatif',topik:'Pendidikan, Belajar',
+    hook:'Tahukah kamu fakta ini tentang cara kerja otak?',
+    masalah:'Banyak orang belajar selama berjam-jam tapi hasilnya tidak maksimal karena salah metode.',
+    poin1:'Metode pertama: belajar dengan interval. Otak menyimpan informasi lebih baik dengan sesi belajar pendek yang diulang.',popup1:'Belajar 25 menit, istirahat 5 menit',
+    poin2:'Metode kedua: aktif mengingat. Coba jawab pertanyaan tanpa melihat catatan.',popup2:'Tes dirimu sendiri setiap hari',
+    poin3:'Metode ketiga: ajarkan kembali. Jelaskan materi kepada orang lain untuk memastikan pemahamanmu kuat.',popup3:'Ajarkan = pelajari lebih dalam',
+    kesimpulan:'Belajar yang efektif bukan soal durasi, tapi strategi yang tepat.',
+    cta:'Simpan video ini dan coba satu metode hari ini.',
+    guide:'<strong>Hook Edukasi:</strong> Mulai dengan fakta mengejutkan, pertanyaan retoris, atau mitos yang umum dipercaya.'
+  },
+  bisnis: {
+    judul:'Strategi Bisnis yang Sering Diabaikan',topik:'Bisnis, Entrepreneurship',
+    hook:'Satu keputusan ini bisa menggandakan pendapatan bisnismu.',
+    masalah:'Banyak pelaku usaha fokus menarik pelanggan baru, padahal mempertahankan pelanggan lama jauh lebih murah dan menguntungkan.',
+    poin1:'Bangun sistem follow-up. Hubungi pelanggan lama secara berkala dengan penawaran relevan.',popup1:'Retensi pelanggan = profit lebih tinggi',
+    poin2:'Buat program loyalitas sederhana. Reward pelanggan setia dengan diskon atau akses eksklusif.',popup2:'Pelanggan setia beli 67% lebih banyak',
+    poin3:'Minta ulasan dan testimoni. Bukti sosial adalah alat pemasaran paling powerful.',popup3:'Testimoni = kepercayaan gratis',
+    kesimpulan:'Bisnis yang bertahan lama membangun hubungan, bukan hanya transaksi.',
+    cta:'Terapkan satu strategi ini minggu ini dan lihat perbedaannya.',
+    guide:'<strong>Hook Bisnis:</strong> Gunakan angka spesifik, hasil nyata, atau kesalahan umum yang langsung relevan bagi pebisnis.'
+  },
+  teknologi: {
+    judul:'Fitur AI yang Belum Banyak Diketahui',topik:'Teknologi, AI, Produktivitas',
+    hook:'Kamu bisa menghemat 3 jam kerja setiap hari dengan alat ini.',
+    masalah:'Banyak orang menggunakan AI hanya untuk hal-hal dasar, padahal potensinya jauh lebih besar dari yang kita bayangkan.',
+    poin1:'Gunakan AI sebagai asisten riset. Buat prompt spesifik untuk meringkas dokumen panjang dalam hitungan detik.',popup1:'Prompt spesifik = hasil lebih akurat',
+    poin2:'Otomasi pekerjaan berulang. Buat template prompt untuk email, laporan, dan konten rutin.',popup2:'Template prompt menghemat waktu',
+    poin3:'Kombinasikan beberapa alat AI. Setiap alat punya kelebihan berbeda untuk tugas yang berbeda.',popup3:'Pilih alat yang sesuai kebutuhan',
+    kesimpulan:'AI bukan pengganti kerja keras, tapi alat untuk kerja lebih cerdas.',
+    cta:'Coba satu alat AI baru minggu ini dan bagikan hasilnya.',
+    guide:'<strong>Hook Teknologi:</strong> Mulai dengan manfaat konkret berupa penghematan waktu, uang, atau upaya yang langsung terasa relevan.'
+  },
+  kesehatan: {
+    judul:'Kebiasaan Kecil yang Mengubah Kesehatan',topik:'Kesehatan, Gaya Hidup',
+    hook:'Perubahan kecil ini lebih efektif dari diet ketat yang pernah kamu coba.',
+    masalah:'Banyak orang gagal menjaga kesehatan karena mencoba perubahan drastis yang tidak bisa dipertahankan jangka panjang.',
+    poin1:'Minum air putih segera setelah bangun tidur. Ini membantu menghidrasi tubuh dan memulai metabolisme.',popup1:'Minum 2 gelas air saat bangun pagi',
+    poin2:'Berjalan 10 menit setelah makan. Ini membantu mengatur kadar gula darah secara alami.',popup2:'Jalan kaki ringan setelah makan',
+    poin3:'Tidur dan bangun di jam yang sama setiap hari. Ritme sirkadian yang stabil meningkatkan kualitas istirahat.',popup3:'Jadwal tidur konsisten setiap hari',
+    kesimpulan:'Kesehatan dibangun dari kebiasaan kecil yang dilakukan secara konsisten.',
+    cta:'Pilih satu kebiasaan ini dan lakukan selama 7 hari berturut-turut.',
+    guide:'<strong>Hook Kesehatan:</strong> Kontraskan pendekatan yang sudah dicoba dan gagal dengan solusi yang lebih mudah dan realistis.'
+  },
+  fakta: {
+    judul:'Fakta Mengejutkan yang Perlu Kamu Tahu',topik:'Fakta, Ilmu Pengetahuan',
+    hook:'Fakta ini akan mengubah cara kamu melihat dunia sehari-hari.',
+    masalah:'Ada banyak hal di sekitar kita yang terlihat biasa, padahal menyimpan fakta ilmiah yang luar biasa.',
+    poin1:'Otak manusia tidak bisa membedakan antara kenangan nyata dan imajinasi yang sangat vivid.',popup1:'Otak mengisi celah memori dengan tebakan',
+    poin2:'Setiap sel di tubuhmu memiliki salinan lengkap DNA-mu, sekitar 3 miliar pasang basa.',popup2:'DNA tubuh = 2 meter per sel',
+    poin3:'Waktu yang dirasakan otak melambat saat menghadapi situasi baru atau berbahaya.',popup3:'Otak memperlambat persepsi waktu',
+    kesimpulan:'Dunia jauh lebih menakjubkan dari yang tampak di permukaan.',
+    cta:'Bagikan fakta ini ke satu orang yang kamu pikir perlu tahu.',
+    guide:'<strong>Hook Fakta:</strong> Langsung sajikan fakta paling mengejutkan di kalimat pertama.'
+  },
+  storytelling: {
+    judul:'Pelajaran dari Kegagalan Nyata',topik:'Pengalaman, Cerita Nyata',
+    hook:'Dua tahun lalu saya kehilangan segalanya. Ini yang saya pelajari.',
+    masalah:'Saat itu semua tampak baik-baik saja dari luar, tapi di dalam saya tahu sesuatu yang penting sedang salah arah.',
+    poin1:'Pelajaran pertama: jangan abaikan tanda-tanda kecil. Setiap masalah besar dimulai dari sinyal kecil yang diabaikan.',popup1:'Perhatikan sinyal awal, jangan tunda',
+    poin2:'Pelajaran kedua: minta bantuan lebih awal. Kebanggaan yang berlebihan membuat saya terlambat bertindak.',popup2:'Meminta bantuan adalah tanda kekuatan',
+    poin3:'Pelajaran ketiga: gagal bukan akhir. Kegagalan mengajarkan hal yang tidak bisa diajarkan kesuksesan.',popup3:'Gagal = data berharga untuk berhasil',
+    kesimpulan:'Kegagalan terbesar saya menjadi pondasi terkuat untuk langkah selanjutnya.',
+    cta:'Ceritakan di komentar: apa pelajaran terbesar dari kegagalanmu?',
+    guide:'<strong>Hook Storytelling:</strong> Mulai dari titik paling emosional atau dramatis dalam cerita, bukan dari awal kronologis.'
+  },
+  motivasi: {
+    judul:'Satu Perubahan Mindset yang Mengubah Segalanya',topik:'Motivasi, Pengembangan Diri',
+    hook:'Satu perubahan cara berpikir ini lebih kuat dari semua motivasi yang pernah kamu dengar.',
+    masalah:'Kebanyakan konten motivasi terasa baik sesaat tapi tidak mengubah tindakan nyata karena tidak menyentuh akar masalahnya.',
+    poin1:'Ganti "harus" dengan "memilih". Rasa kontrol atas pilihan sendiri menciptakan motivasi intrinsik yang bertahan.',popup1:'Saya memilih, bukan dipaksa',
+    poin2:'Fokus pada proses, bukan hasil. Hasil di luar kendali, tapi tindakan hari ini ada di tanganmu.',popup2:'Apa yang bisa saya lakukan hari ini?',
+    poin3:'Rayakan progres kecil. Otak merespons penghargaan dengan terus bergerak maju.',popup3:'Progres kecil = momentum besar',
+    kesimpulan:'Motivasi yang bertahan bukan datang dari luar, tapi dibangun dari dalam dengan pilihan sadar setiap hari.',
+    cta:'Terapkan satu perubahan mindset ini mulai hari ini dan catat perbedaannya setelah 7 hari.',
+    guide:'<strong>Hook Motivasi:</strong> Tantang asumsi umum atau tawarkan perspektif yang berlawanan dengan ekspektasi audiens.'
+  }
+};
+
+// ─── Theme ───
+function initTheme() { setTheme(localStorage.getItem('ss-theme') || 'light'); }
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('icon-sun').style.display = t==='dark'?'block':'none';
+  document.getElementById('icon-moon').style.display = t==='dark'?'none':'block';
+  localStorage.setItem('ss-theme', t);
+}
+document.getElementById('theme-toggle').onclick = () => setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+
+// ─── Mobile tabs ───
+function switchTab(tab) {
+  document.querySelectorAll('[data-tab]').forEach(el => el.classList.remove('tab-active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('tab-active');
+  document.querySelectorAll('.mtab').forEach((b,i) => b.classList.toggle('active',(i===0&&tab==='form')||(i===1&&tab==='preview')));
+}
+if (window.innerWidth <= 900) switchTab('form');
+
+// ─── Helpers ───
+function val(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
+function setVal(id,v) { const el=document.getElementById(id); if(el) el.value=v; }
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+// ─── LocalStorage ───
+function saveData() {
+  const data = {}; FIELDS.forEach(f=>data[f]=val(f));
+  localStorage.setItem('ss-data', JSON.stringify(data));
+  const si = document.getElementById('saved-indicator');
+  si.style.display='inline'; clearTimeout(si._t);
+  si._t = setTimeout(()=>si.style.display='none', 1500);
+}
+function loadData() {
+  try { const raw=localStorage.getItem('ss-data'); if(!raw)return; const data=JSON.parse(raw); FIELDS.forEach(f=>{if(data[f]!==undefined)setVal(f,data[f]);}); } catch(e){}
+}
+
+// ─── Template ───
+function applyTemplate() {
+  const key = document.getElementById('template-select').value;
+  const guide = document.getElementById('hook-guide');
+  if(!key){guide.classList.remove('visible');return;}
+  const t = TEMPLATES[key]; if(!t) return;
+  ['judul','topik','hook','masalah','poin1','popup1','poin2','popup2','poin3','popup3','kesimpulan','cta'].forEach(k=>setVal('f-'+k,t[k]||''));
+  guide.innerHTML = t.guide; guide.classList.add('visible');
+  onInput();
+}
+
+// ─── Reset ───
+function resetForm() {
+  if(!confirm('Reset semua isian?'))return;
+  FIELDS.forEach(f=>setVal(f,''));
+  document.getElementById('template-select').value='';
+  document.getElementById('hook-guide').classList.remove('visible');
+  document.getElementById('ai-prompt-box').classList.remove('visible');
+  localStorage.removeItem('ss-data'); onInput(); toast('Form direset');
+}
+
+// ─── Stats ───
+function countWords(s){ return s.trim()?s.trim().split(/\s+/).length:0; }
+function updateStats() {
+  const all = FIELDS.filter(f=>!['f-judul','f-topik'].includes(f)).map(f=>val(f)).join(' ');
+  const wc=countWords(all), dur=Math.round(wc/2.5);
+  document.getElementById('word-count').textContent=wc;
+  document.getElementById('dur-est').textContent=dur;
+  const badge=document.getElementById('dur-badge');
+  if(!wc){badge.innerHTML='';return;}
+  if(dur<30) badge.innerHTML='<span class="badge badge-red">Terlalu Pendek</span>';
+  else if(dur<=65) badge.innerHTML='<span class="badge badge-green">Ideal (45–60 dtk)</span>';
+  else badge.innerHTML='<span class="badge badge-amber">Terlalu Panjang</span>';
+}
+
+// ─── Preview ───
+function buildPreview() {
+  const [judul,topik,hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta] = FIELDS.map(f=>val(f));
+  const any=[judul,topik,hook,masalah,poin1,poin2,poin3,kesimpulan,cta].some(v=>v.length>0);
+  const out=document.getElementById('preview-output');
+  if(!any){out.innerHTML='<div class="preview-empty">Mulai mengisi form di sebelah kiri<br>untuk melihat preview naskah secara realtime.</div>';return;}
+  function scene(tb,tc,tl,narasi,popup){
+    return `<div class="scene-card"><div class="scene-head"><span class="time-badge">${tb}</span><span class="scene-type ${tc}">${tl}</span></div><div class="scene-body">${narasi?`<div class="scene-narasi">${esc(narasi)}</div>`:'<div class="scene-narasi" style="color:var(--text3);font-style:italic">Belum diisi...</div>'}${popup?`<div class="scene-popup"><div class="scene-popup-label">Popup Layar</div>${esc(popup)}</div>`:''}</div></div>`;
+  }
+  out.innerHTML=`<div class="script-output">${judul?`<div class="script-title">${esc(judul)}</div>`:''}${topik?`<div class="script-topic">Topik: ${esc(topik)}</div>`:''}${scene('0 – 3 detik','st-hook','Hook',hook,'')}${scene('3 – 8 detik','st-masalah','Masalah',masalah,'')}${scene('8 – 18 detik','st-poin','Poin 1',poin1,popup1)}${scene('18 – 28 detik','st-poin','Poin 2',poin2,popup2)}${scene('28 – 38 detik','st-poin','Poin 3',poin3,popup3)}${scene('38 – 50 detik','st-kesimpulan','Kesimpulan',kesimpulan,'')}${scene('50 – 60 detik','st-cta','CTA',cta,'')}</div>`;
+}
+
+// ─── Plain text ───
+function buildPlainText() {
+  const [judul,topik,hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta]=FIELDS.map(f=>val(f));
+  const lines=[];
+  if(judul) lines.push(judul.toUpperCase(),'');
+  if(topik) lines.push(`Topik: ${topik}`,'');
+  lines.push(`[0-3 DETIK] HOOK\n${hook||'(kosong)'}`,''
+    ,`[3-8 DETIK] MASALAH/KONTEKS\n${masalah||'(kosong)'}`,''
+    ,`[8-18 DETIK] POIN 1\nNarasi: ${poin1||'(kosong)'}\nPopup: ${popup1||'(kosong)'}`,''
+    ,`[18-28 DETIK] POIN 2\nNarasi: ${poin2||'(kosong)'}\nPopup: ${popup2||'(kosong)'}`,''
+    ,`[28-38 DETIK] POIN 3\nNarasi: ${poin3||'(kosong)'}\nPopup: ${popup3||'(kosong)'}`,''
+    ,`[38-50 DETIK] KESIMPULAN\n${kesimpulan||'(kosong)'}`,''
+    ,`[50-60 DETIK] CTA\n${cta||'(kosong)'}`);
+  return lines.join('\n');
+}
+function buildMarkdown() {
+  const [judul,topik,hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta]=FIELDS.map(f=>val(f));
+  const md=[];
+  if(judul) md.push(`# ${judul}\n`);
+  if(topik) md.push(`**Topik:** ${topik}\n`);
+  md.push(`---\n`,`## [0–3 detik] Hook\n${hook||'*kosong*'}\n`,`## [3–8 detik] Masalah / Konteks\n${masalah||'*kosong*'}\n`,`## [8–18 detik] Poin 1\n**Narasi:** ${poin1||'*kosong*'}\n\n**Popup:** \`${popup1||'kosong'}\`\n`,`## [18–28 detik] Poin 2\n**Narasi:** ${poin2||'*kosong*'}\n\n**Popup:** \`${popup2||'kosong'}\`\n`,`## [28–38 detik] Poin 3\n**Narasi:** ${poin3||'*kosong*'}\n\n**Popup:** \`${popup3||'kosong'}\`\n`,`## [38–50 detik] Kesimpulan\n${kesimpulan||'*kosong*'}\n`,`## [50–60 detik] CTA\n${cta||'*kosong*'}\n`);
+  return md.join('\n');
+}
+
+// ─── Export helpers ───
+function downloadFile(name, content, mime) {
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type:mime})); a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+function exportTXT(){ const fn=(val('f-judul')||'naskah').replace(/[^a-zA-Z0-9_\- ]/g,'').trim()||'naskah'; downloadFile(`${fn}.txt`,buildPlainText(),'text/plain;charset=utf-8'); toast('File TXT diunduh'); }
+function exportMD(){ const fn=(val('f-judul')||'naskah').replace(/[^a-zA-Z0-9_\- ]/g,'').trim()||'naskah'; downloadFile(`${fn}.md`,buildMarkdown(),'text/markdown;charset=utf-8'); toast('File Markdown diunduh'); }
+function copyScript(){ navigator.clipboard.writeText(buildPlainText()).then(()=>toast('Naskah disalin')); }
+
+// ─── PDF Export ───
+function exportPDF() {
+  const [judul,topik,hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta] = FIELDS.map(f=>val(f));
+  const any = [judul,topik,hook,masalah,poin1,poin2,poin3,kesimpulan,cta].some(v=>v.length>0);
+  if (!any) { toast('Isi naskah terlebih dahulu'); return; }
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+
+  function pdfEsc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+
+  function block(timecode, label, colorHex, bgHex, narasi, popup) {
+    const popupSection = popup ? `
+      <div class="popup-block">
+        <div class="popup-label">POPUP LAYAR</div>
+        <div class="popup-text">${pdfEsc(popup)}</div>
+      </div>` : '';
+    return `
+      <div class="scene">
+        <div class="scene-head" style="background:${bgHex}">
+          <span class="timecode">${timecode}</span>
+          <span class="scene-label" style="color:${colorHex}">${label}</span>
+        </div>
+        <div class="scene-body">
+          <div class="narasi">${narasi ? pdfEsc(narasi) : '<em style="color:#aaa">Belum diisi</em>'}</div>
+          ${popupSection}
+        </div>
+      </div>`;
+  }
+
+  const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>${pdfEsc(judul)||'Naskah Video'}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 18mm 24mm 18mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10.5pt;
+    color: #1a1916;
+    line-height: 1.65;
+    background: #fff;
+  }
+
+  /* ── Cover / header ── */
+  .doc-header {
+    border-bottom: 2.5px solid #1a1916;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+  }
+  .brand {
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #9a968f;
+    margin-bottom: 8px;
+  }
+  .doc-title {
+    font-size: 22pt;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.15;
+    color: #1a1916;
+    margin-bottom: 6px;
+  }
+  .doc-meta {
+    display: flex;
+    gap: 20px;
+    font-size: 8.5pt;
+    color: #9a968f;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .doc-meta span { display: flex; align-items: center; gap: 5px; }
+  .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #ccc; display: inline-block; }
+
+  /* ── Stats summary ── */
+  .summary-row {
+    display: flex;
+    gap: 0;
+    border: 1px solid #e2e0dc;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 22px;
+    page-break-inside: avoid;
+  }
+  .summary-cell {
+    flex: 1;
+    padding: 10px 14px;
+    border-right: 1px solid #e2e0dc;
+    text-align: center;
+  }
+  .summary-cell:last-child { border-right: none; }
+  .summary-val {
+    font-size: 16pt;
+    font-weight: 800;
+    color: #1a1916;
+    line-height: 1;
+    display: block;
+  }
+  .summary-key {
+    font-size: 7pt;
+    color: #9a968f;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-top: 3px;
+    display: block;
+  }
+
+  /* ── Scene blocks ── */
+  .scenes { display: flex; flex-direction: column; gap: 12px; }
+  .scene {
+    border: 1px solid #e2e0dc;
+    border-radius: 8px;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+  .scene-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-bottom: 1px solid #e2e0dc;
+  }
+  .timecode {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 7.5pt;
+    font-weight: 700;
+    background: #1a1916;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .scene-label {
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .scene-body { padding: 10px 14px 12px; }
+  .narasi {
+    font-size: 10.5pt;
+    color: #1a1916;
+    line-height: 1.65;
+  }
+  .popup-block {
+    margin-top: 9px;
+    border-top: 1px dashed #e2e0dc;
+    padding-top: 9px;
+  }
+  .popup-label {
+    font-size: 6.5pt;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #9a968f;
+    margin-bottom: 4px;
+  }
+  .popup-text {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 9pt;
+    color: #5a5750;
+    background: #f8f7f5;
+    border: 1px solid #e2e0dc;
+    border-radius: 5px;
+    padding: 6px 10px;
+    display: inline-block;
+    min-width: 120px;
+  }
+
+  /* ── Section divider ── */
+  .section-divider {
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #9a968f;
+    margin: 20px 0 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e2e0dc;
+  }
+
+  /* ── Footer ── */
+  .doc-footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e0dc;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    color: #9a968f;
+  }
+
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print { display: none !important; }
+    .scene { page-break-inside: avoid; }
+    .summary-row { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Print button (only visible on screen before printing) -->
+<div class="no-print" style="position:fixed;top:16px;right:16px;z-index:999;display:flex;gap:8px">
+  <button onclick="window.print()" style="padding:9px 18px;background:#1a1916;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
+    Simpan sebagai PDF
+  </button>
+  <button onclick="window.close()" style="padding:9px 14px;background:#f0efec;color:#5a5750;border:1px solid #e2e0dc;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit">
+    Tutup
+  </button>
+</div>
+
+<!-- ── Document header ── -->
+<div class="doc-header">
+  <div class="brand">ShortScript &nbsp;&#8212;&nbsp; Naskah Video Pendek</div>
+  <div class="doc-title">${pdfEsc(judul)||'Naskah Video'}</div>
+  <div class="doc-meta">
+    ${topik?`<span>Topik: <strong style="color:#5a5750">${pdfEsc(topik)}</strong></span><span class="meta-dot"></span>`:''}
+    <span>Tanggal: ${dateStr}</span>
+    <span class="meta-dot"></span>
+    <span>Format: Hook &rarr; Poin &rarr; CTA</span>
+    <span class="meta-dot"></span>
+    <span>Durasi target: 45–60 detik</span>
+  </div>
+</div>
+
+<!-- ── Summary stats ── -->
+${(()=>{
+  const allText = [hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta].join(' ');
+  const wc = allText.trim() ? allText.trim().split(/\s+/).length : 0;
+  const dur = Math.round(wc/2.5);
+  const status = dur < 30 ? 'Terlalu Pendek' : dur <= 65 ? 'Ideal' : 'Terlalu Panjang';
+  const statusColor = dur < 30 ? '#b91c1c' : dur <= 65 ? '#1d6b3a' : '#92400e';
+  return `<div class="summary-row">
+    <div class="summary-cell"><span class="summary-val">7</span><span class="summary-key">Segmen</span></div>
+    <div class="summary-cell"><span class="summary-val">${wc}</span><span class="summary-key">Kata</span></div>
+    <div class="summary-cell"><span class="summary-val">${dur}s</span><span class="summary-key">Est. Durasi</span></div>
+    <div class="summary-cell"><span class="summary-val" style="color:${statusColor};font-size:11pt">${status}</span><span class="summary-key">Status</span></div>
+  </div>`;
+})()}
+
+<!-- ── Scenes ── -->
+<div class="section-divider">Naskah Video</div>
+<div class="scenes">
+  ${block('0 – 3 detik',  'Hook',       '#0f4c81', '#e8f0fb', hook,   '')}
+  ${block('3 – 8 detik',  'Masalah',    '#6b21a8', '#f5f3ff', masalah,'')}
+  ${block('8 – 18 detik', 'Poin 1',     '#155e2a', '#ecfdf5', poin1,  popup1)}
+  ${block('18 – 28 detik','Poin 2',     '#155e2a', '#ecfdf5', poin2,  popup2)}
+  ${block('28 – 38 detik','Poin 3',     '#155e2a', '#ecfdf5', poin3,  popup3)}
+  ${block('38 – 50 detik','Kesimpulan', '#7c2d12', '#fff7ed', kesimpulan,'')}
+  ${block('50 – 60 detik','CTA',        '#1e3a5f', '#eff6ff', cta,    '')}
+</div>
+
+<!-- ── Footer ── -->
+<div class="doc-footer">
+  <span>Dibuat dengan ShortScript &mdash; shortscript.pages.dev</span>
+  <span>Dicetak pada ${dateStr}</span>
+</div>
+
+</body>
+</html>`;
+
+  const win = window.open('', '_blank', 'width=900,height=700');
+  if (!win) { toast('Izinkan popup di browser untuk ekspor PDF'); return; }
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  toast('Halaman PDF siap — klik "Simpan sebagai PDF"');
+}
+
+// ─── AI Prompt ───
+function toggleAIPrompt() {
+  const box=document.getElementById('ai-prompt-box');
+  const vis=box.classList.contains('visible');
+  if(!vis){generateAIPrompt();box.classList.add('visible');document.getElementById('ai-btn').textContent='Tutup AI Prompt';}
+  else{box.classList.remove('visible');document.getElementById('ai-btn').textContent='Generate AI Prompt';}
+}
+function generateAIPrompt() {
+  const topik=val('f-topik')||'[Isi topik di form]', judul=val('f-judul')||'[Isi judul di form]';
+  document.getElementById('ai-prompt-text').textContent=`Buatkan naskah video short 45–60 detik menggunakan format berikut:
+Hook → Masalah → Poin 1 → Poin 2 → Poin 3 → Kesimpulan → CTA
+
+Judul referensi: ${judul}
+Topik: ${topik}
+Target Audiens: Pengguna yang tertarik dengan topik ${topik}
+Gaya: Ringkas, jelas, tanpa emoji, cocok untuk TikTok, Instagram Reels, dan YouTube Shorts.
+
+Format output yang diinginkan:
+- Judul
+- Hook (0–3 detik): kalimat pembuka yang langsung menarik perhatian
+- Masalah/Konteks (3–8 detik): bangun relevansi dengan penonton
+- Poin 1 dengan narasi lengkap dan teks popup singkat
+- Poin 2 dengan narasi lengkap dan teks popup singkat
+- Poin 3 dengan narasi lengkap dan teks popup singkat
+- Kesimpulan (38–50 detik): rangkum inti pesan
+- CTA (50–60 detik): ajakan tindakan yang spesifik
+
+Catatan tambahan:
+- Tidak menggunakan emoji
+- Satu video membahas satu ide utama
+- Setiap adegan menggunakan kalimat pendek dan mudah dipahami
+- Popup berupa teks singkat 3–6 kata yang memperkuat pesan narasi`;
+}
+function copyAIPrompt(){ navigator.clipboard.writeText(document.getElementById('ai-prompt-text').textContent).then(()=>toast('Prompt AI disalin')); }
+
+// ─── Toast ───
+let toastTimer;
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400); }
+
+// ─── Main handler ───
+function onInput(){ updateStats(); buildPreview(); saveData(); if(document.getElementById('ai-prompt-box').classList.contains('visible')) generateAIPrompt(); }
+
+// ─── Init ───
+initTheme(); loadData(); onInput();
+if(window.innerWidth<=900){ document.querySelectorAll('[data-tab]').forEach(el=>el.classList.remove('tab-active')); document.querySelector('[data-tab="form"]').classList.add('tab-active'); }
+</script>
+</body>
+</html>
