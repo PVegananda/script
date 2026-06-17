@@ -5,881 +5,1213 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ShortScript — Naskah Video Pendek</title>
 <style>
-  /* ─── Reset & Base ─── */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg:        #f8f7f5;
-    --surface:   #ffffff;
-    --surface2:  #f0efec;
-    --border:    #e2e0dc;
-    --border2:   #ccc9c3;
-    --text:      #1a1916;
-    --text2:     #5a5750;
-    --text3:     #9a968f;
-    --accent-bg: #1a1916;
-    --accent-fg: #ffffff;
-    --green:     #1d6b3a;
-    --green-bg:  #e8f5ee;
-    --red:       #b91c1c;
-    --red-bg:    #fef2f2;
-    --amber:     #92400e;
-    --amber-bg:  #fffbeb;
-    --tag-hook:        #0f4c81;  --tag-hook-bg:        #e8f0fb;
-    --tag-masalah:     #6b21a8;  --tag-masalah-bg:     #f5f3ff;
-    --tag-poin:        #155e2a;  --tag-poin-bg:        #ecfdf5;
-    --tag-kesimpulan:  #7c2d12;  --tag-kesimpulan-bg:  #fff7ed;
-    --tag-cta:         #1e3a5f;  --tag-cta-bg:         #eff6ff;
-    --shadow:    0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
-    --shadow-md: 0 4px 12px rgba(0,0,0,.10), 0 2px 4px rgba(0,0,0,.06);
-    --radius:    10px; --radius-sm: 6px;
-    --font: -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-  }
-  [data-theme="dark"] {
-    --bg:        #111110; --surface:   #1c1c1a; --surface2:  #252523;
-    --border:    #2e2d2a; --border2:   #3d3c38;
-    --text:      #f0ede8; --text2:     #a09d96; --text3:     #605d57;
-    --accent-bg: #f0ede8; --accent-fg: #111110;
-    --green: #4ade80; --green-bg: #052e16; --red: #f87171; --red-bg: #2d0a0a;
-    --amber: #fbbf24; --amber-bg: #1c0f00;
-    --tag-hook-bg:#0f1e35;      --tag-hook:#93c5fd;
-    --tag-masalah-bg:#1a0e2e;   --tag-masalah:#c4b5fd;
-    --tag-poin-bg:#052e16;      --tag-poin:#86efac;
-    --tag-kesimpulan-bg:#2d0f06; --tag-kesimpulan:#fdba74;
-    --tag-cta-bg:#0c1a2e;       --tag-cta:#93c5fd;
-  }
+/* ═══════════════════════════════════════════
+   RESET & TOKENS
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f7f5;--surface:#fff;--surface2:#f0efec;--surface3:#e8e6e2;
+  --border:#e2e0dc;--border2:#ccc9c3;
+  --text:#1a1916;--text2:#5a5750;--text3:#9a968f;
+  --accent:#1a1916;--accent-fg:#fff;
+  --ok:#1d6b3a;--ok-bg:#e8f5ee;
+  --err:#b91c1c;--err-bg:#fef2f2;
+  --warn:#92400e;--warn-bg:#fffbeb;
+  /* scene tag colours */
+  --c-hook:#0f4c81;--c-hook-bg:#e8f0fb;
+  --c-masalah:#6b21a8;--c-masalah-bg:#f5f3ff;
+  --c-poin:#155e2a;--c-poin-bg:#ecfdf5;
+  --c-alur:#0e5a6a;--c-alur-bg:#e0f7fa;
+  --c-narasi:#5a3e00;--c-narasi-bg:#fffde7;
+  --c-kesimpulan:#7c2d12;--c-kesimpulan-bg:#fff7ed;
+  --c-cta:#1e3a5f;--c-cta-bg:#eff6ff;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 12px rgba(0,0,0,.10),0 2px 4px rgba(0,0,0,.06);
+  --r:10px;--rs:6px;
+  --font:-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --mono:'SF Mono','Fira Code','Consolas',monospace;
+}
+[data-theme=dark]{
+  --bg:#111110;--surface:#1c1c1a;--surface2:#252523;--surface3:#2e2d2a;
+  --border:#2e2d2a;--border2:#3d3c38;
+  --text:#f0ede8;--text2:#a09d96;--text3:#605d57;
+  --accent:#f0ede8;--accent-fg:#111110;
+  --ok:#4ade80;--ok-bg:#052e16;--err:#f87171;--err-bg:#2d0a0a;
+  --warn:#fbbf24;--warn-bg:#1c0f00;
+  --c-hook:#93c5fd;--c-hook-bg:#0f1e35;
+  --c-masalah:#c4b5fd;--c-masalah-bg:#1a0e2e;
+  --c-poin:#86efac;--c-poin-bg:#052e16;
+  --c-alur:#67e8f9;--c-alur-bg:#0a2830;
+  --c-narasi:#fde68a;--c-narasi-bg:#1c1500;
+  --c-kesimpulan:#fdba74;--c-kesimpulan-bg:#2d0f06;
+  --c-cta:#93c5fd;--c-cta-bg:#0c1a2e;
+}
+html{font-family:var(--font);font-size:15px;line-height:1.6}
+body{background:var(--bg);color:var(--text);min-height:100vh;transition:background .2s,color .2s}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
 
-  html { font-family: var(--font); font-size: 15px; line-height: 1.6; }
-  body { background: var(--bg); color: var(--text); min-height: 100vh; transition: background .2s, color .2s; }
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+/* ═══ APP SHELL ═══ */
+#app{display:flex;flex-direction:column;min-height:100vh}
 
-  #app { display: flex; flex-direction: column; min-height: 100vh; }
+/* ═══ HEADER ═══ */
+header{
+  position:sticky;top:0;z-index:200;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 20px;height:54px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:var(--shadow)
+}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1rem;letter-spacing:-.025em}
+.logo-mark{
+  width:28px;height:28px;border-radius:var(--rs);
+  background:var(--accent);color:var(--accent-fg);
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900
+}
+.hdr-right{display:flex;align-items:center;gap:6px}
+.saved-lbl{font-size:.72rem;color:var(--text3);display:none}
 
-  /* ─── Header ─── */
-  header {
-    position: sticky; top: 0; z-index: 100;
-    background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 0 24px; height: 56px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    backdrop-filter: blur(12px); box-shadow: var(--shadow);
-  }
-  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; letter-spacing: -.02em; }
-  .logo-icon {
-    width: 30px; height: 30px; border-radius: var(--radius-sm);
-    background: var(--accent-bg); color: var(--accent-fg);
-    display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800;
-  }
-  .header-right { display: flex; align-items: center; gap: 8px; }
-  .btn-icon {
-    background: none; border: 1px solid var(--border); color: var(--text2);
-    border-radius: var(--radius-sm); width: 34px; height: 34px;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    font-size: .9rem; transition: all .15s; flex-shrink: 0;
-  }
-  .btn-icon:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+/* ═══ ICON BTN ═══ */
+.btn-icon{
+  background:none;border:1px solid var(--border);color:var(--text2);
+  border-radius:var(--rs);width:32px;height:32px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:.88rem;transition:all .14s;flex-shrink:0
+}
+.btn-icon:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
 
-  /* ─── Layout ─── */
-  main { flex: 1; display: grid; grid-template-columns: 480px 1fr; gap: 0; align-items: start; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  .col { padding: 24px; min-height: calc(100vh - 56px); }
-  .col-left { border-right: 1px solid var(--border); overflow-y: auto; max-height: calc(100vh - 56px); position: sticky; top: 56px; }
-  @media (max-width: 900px) {
-    .col { min-height: unset; }
-    .col-left { border-right: none; border-bottom: 1px solid var(--border); position: static; max-height: unset; }
+/* ═══ MOBILE TABS ═══ */
+.m-tabs{display:none}
+@media(max-width:900px){
+  .m-tabs{
+    display:flex;background:var(--surface);border-bottom:1px solid var(--border);
+    position:sticky;top:54px;z-index:180
   }
-
-  .section-title { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin-bottom: 12px; }
-
-  /* ─── Buttons ─── */
-  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-  .btn {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text2);
-    border-radius: var(--radius-sm); padding: 6px 12px; font-size: .8rem; font-weight: 500;
-    cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-    font-family: var(--font);
+  .m-tab{
+    flex:1;padding:9px;font-size:.8rem;font-weight:600;color:var(--text3);
+    border:none;border-bottom:2px solid transparent;background:none;
+    cursor:pointer;font-family:var(--font);transition:all .14s
   }
-  .btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
-  .btn-primary { background: var(--accent-bg); color: var(--accent-fg); border-color: transparent; }
-  .btn-primary:hover { opacity: .85; }
-  .btn-danger { color: var(--red); border-color: var(--red-bg); }
-  .btn-danger:hover { background: var(--red-bg); }
-  .btn-pdf {
-    background: #1a1916; color: #fff; border-color: transparent;
-    font-weight: 600;
-  }
-  [data-theme="dark"] .btn-pdf { background: #f0ede8; color: #111110; }
-  .btn-pdf:hover { opacity: .85; }
+  .m-tab.on{color:var(--text);border-bottom-color:var(--text)}
+  [data-pane]:not(.pane-on){display:none}
+}
 
-  /* ─── Select ─── */
-  .select-wrap { position: relative; flex: 1; min-width: 140px; }
-  .select-wrap select {
-    appearance: none; width: 100%; border: 1px solid var(--border);
-    background: var(--surface); color: var(--text); border-radius: var(--radius-sm);
-    padding: 6px 28px 6px 10px; font-size: .8rem; cursor: pointer; font-family: var(--font);
-  }
-  .select-wrap select:focus { outline: none; border-color: var(--border2); }
-  .select-wrap::after {
-    content: ''; position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
-    border: 4px solid transparent; border-top-color: var(--text3); pointer-events: none; margin-top: 2px;
-  }
+/* ═══ MAIN GRID ═══ */
+main{flex:1;display:grid;grid-template-columns:500px 1fr;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
 
-  /* ─── Hook guide ─── */
-  .hook-guide {
-    background: var(--surface2); border: 1px solid var(--border);
-    border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 16px;
-    font-size: .78rem; color: var(--text2); line-height: 1.5; display: none;
-  }
-  .hook-guide.visible { display: block; }
-  .hook-guide strong { color: var(--text); }
+/* ═══ PANES ═══ */
+.pane{padding:20px}
+.pane-left{
+  border-right:1px solid var(--border);
+  overflow-y:auto;max-height:calc(100vh - 54px);
+  position:sticky;top:54px
+}
+@media(max-width:900px){
+  .pane-left{border-right:none;border-bottom:1px solid var(--border);
+    position:static;max-height:unset}
+}
 
-  /* ─── Form ─── */
-  .form-grid { display: flex; flex-direction: column; gap: 14px; }
-  .form-group { display: flex; flex-direction: column; gap: 5px; }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
-  label { font-size: .75rem; font-weight: 600; color: var(--text2); letter-spacing: .01em; }
-  label span { font-weight: 400; color: var(--text3); }
-  input[type=text], textarea {
-    border: 1px solid var(--border); border-radius: var(--radius-sm);
-    background: var(--surface); color: var(--text);
-    padding: 8px 11px; font-size: .85rem; font-family: var(--font);
-    transition: border-color .15s, box-shadow .15s; resize: vertical;
-  }
-  input[type=text]:focus, textarea:focus {
-    outline: none; border-color: var(--border2); box-shadow: 0 0 0 3px rgba(100,100,90,.08);
-  }
-  textarea { min-height: 64px; }
-  .poin-block {
-    border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px; background: var(--surface2); display: flex; flex-direction: column; gap: 10px;
-  }
-  .poin-label { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); }
+/* ═══ UTILITY ═══ */
+.label-sm{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.gap-stack{display:flex;flex-direction:column;gap:12px}
+.gap-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
-  /* ─── Stats ─── */
-  .stats-bar {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-    padding: 10px 0; border-top: 1px solid var(--border); margin-top: 6px;
-    font-size: .75rem; color: var(--text3);
-  }
-  .stats-bar strong { color: var(--text2); }
-  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 99px; font-size: .72rem; font-weight: 600; }
-  .badge-green { background: var(--green-bg); color: var(--green); }
-  .badge-red   { background: var(--red-bg);   color: var(--red); }
-  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+/* ═══ BUTTONS ═══ */
+.btn{
+  border:1px solid var(--border);background:var(--surface);color:var(--text2);
+  border-radius:var(--rs);padding:6px 11px;font-size:.78rem;font-weight:500;
+  cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;
+  gap:5px;white-space:nowrap;font-family:var(--font)
+}
+.btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.btn-pri{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.btn-pri:hover{opacity:.86}
+.btn-del{color:var(--err);border-color:transparent}
+.btn-del:hover{background:var(--err-bg)}
+.btn-add{color:var(--ok);border-color:var(--ok-bg)}
+.btn-add:hover{background:var(--ok-bg)}
+.btn-pdf{background:var(--accent);color:var(--accent-fg);border-color:transparent;font-weight:600}
+.btn-pdf:hover{opacity:.84}
 
-  /* ─── Preview ─── */
-  .preview-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
-  .preview-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-  .preview-empty { border: 1.5px dashed var(--border2); border-radius: var(--radius); padding: 48px 24px; text-align: center; color: var(--text3); font-size: .85rem; line-height: 1.8; }
+/* ═══ SELECT ═══ */
+.sel-wrap{position:relative;flex:1;min-width:120px}
+.sel-wrap select{
+  appearance:none;width:100%;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);border-radius:var(--rs);
+  padding:6px 26px 6px 10px;font-size:.8rem;cursor:pointer;font-family:var(--font)
+}
+.sel-wrap select:focus{outline:none;border-color:var(--border2)}
+.sel-wrap::after{
+  content:'';position:absolute;right:8px;top:50%;transform:translateY(-50%);
+  border:4px solid transparent;border-top-color:var(--text3);pointer-events:none;margin-top:2px
+}
 
-  /* ─── Scene cards ─── */
-  .script-output { display: flex; flex-direction: column; gap: 10px; }
-  .script-title { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: 4px; color: var(--text); }
-  .script-topic { font-size: .8rem; color: var(--text3); margin-bottom: 16px; }
-  .scene-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: var(--shadow); }
-  .scene-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: var(--surface2); border-bottom: 1px solid var(--border); }
-  .time-badge { font-family: var(--font-mono); font-size: .7rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; white-space: nowrap; background: var(--accent-bg); color: var(--accent-fg); letter-spacing: .02em; }
-  .scene-type { font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; }
-  .st-hook      { background: var(--tag-hook-bg);       color: var(--tag-hook); }
-  .st-masalah   { background: var(--tag-masalah-bg);    color: var(--tag-masalah); }
-  .st-poin      { background: var(--tag-poin-bg);       color: var(--tag-poin); }
-  .st-kesimpulan{ background: var(--tag-kesimpulan-bg); color: var(--tag-kesimpulan); }
-  .st-cta       { background: var(--tag-cta-bg);        color: var(--tag-cta); }
-  .scene-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
-  .scene-narasi { font-size: .88rem; color: var(--text); line-height: 1.6; }
-  .scene-popup { font-size: .78rem; color: var(--text2); background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 10px; font-family: var(--font-mono); }
-  .scene-popup-label { font-size: .65rem; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; font-family: var(--font); font-weight: 600; }
+/* ═══ FORM FIELDS ═══ */
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.73rem;font-weight:600;color:var(--text2)}
+.field label .hint{font-weight:400;color:var(--text3)}
+input[type=text],textarea{
+  border:1px solid var(--border);border-radius:var(--rs);
+  background:var(--surface);color:var(--text);
+  padding:7px 10px;font-size:.84rem;font-family:var(--font);
+  transition:border-color .14s,box-shadow .14s;resize:vertical
+}
+input[type=text]:focus,textarea:focus{
+  outline:none;border-color:var(--border2);
+  box-shadow:0 0 0 3px rgba(100,100,90,.07)
+}
+textarea{min-height:58px}
 
-  /* ─── AI Prompt ─── */
-  .ai-prompt-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 16px; display: none; }
-  .ai-prompt-box.visible { display: block; }
-  .ai-prompt-box pre { font-family: var(--font-mono); font-size: .78rem; white-space: pre-wrap; color: var(--text2); line-height: 1.7; margin-top: 10px; }
-  .ai-prompt-header { display: flex; align-items: center; justify-content: space-between; }
-  .ai-prompt-header strong { font-size: .8rem; color: var(--text); }
+/* ═══ SECTION CARD ═══ */
+.sec-card{
+  border:1px solid var(--border);border-radius:var(--r);
+  background:var(--surface2);overflow:hidden;margin-top:4px
+}
+.sec-card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 12px;background:var(--surface3);border-bottom:1px solid var(--border);
+  gap:8px
+}
+.sec-card-title{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text2)}
+.sec-card-body{padding:12px;display:flex;flex-direction:column;gap:10px}
 
-  /* ─── Toast ─── */
-  #toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
-    background: var(--accent-bg); color: var(--accent-fg);
-    padding: 9px 18px; border-radius: 99px; font-size: .82rem; font-weight: 500;
-    opacity: 0; pointer-events: none; transition: all .25s; z-index: 9999;
-    box-shadow: var(--shadow-md); white-space: nowrap;
-  }
-  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+/* ═══ DYNAMIC SEGMENTS ═══ */
+.seg-list{display:flex;flex-direction:column;gap:10px}
+.seg-item{
+  border:1px solid var(--border);border-radius:var(--rs);
+  background:var(--surface);overflow:hidden
+}
+.seg-item-head{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;background:var(--surface2);border-bottom:1px solid var(--border)
+}
+.seg-num{
+  font-family:var(--mono);font-size:.65rem;font-weight:700;
+  background:var(--accent);color:var(--accent-fg);
+  padding:1px 6px;border-radius:4px;white-space:nowrap
+}
+.seg-item-body{padding:10px;display:flex;flex-direction:column;gap:8px}
+.seg-drag{cursor:grab;color:var(--text3);font-size:.9rem;padding:0 2px;user-select:none}
+.seg-drag:active{cursor:grabbing}
 
-  /* ─── Mobile tabs ─── */
-  .mobile-tabs { display: none; }
-  @media (max-width: 900px) {
-    .mobile-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 56px; z-index: 90; }
-    .mtab { flex: 1; padding: 10px; text-align: center; font-size: .82rem; font-weight: 600; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--font); }
-    .mtab.active { color: var(--text); border-bottom-color: var(--text); }
-    .col[data-tab]:not(.tab-active) { display: none; }
-  }
+/* ═══ GUIDE BOX ═══ */
+.guide-box{
+  background:var(--surface2);border:1px solid var(--border);
+  border-left:3px solid var(--accent);border-radius:var(--rs);
+  padding:9px 12px;font-size:.77rem;color:var(--text2);line-height:1.5;
+  display:none;margin-bottom:4px
+}
+.guide-box.on{display:block}
+.guide-box strong{color:var(--text)}
 
-  /* ─── Saved indicator ─── */
-  #saved-indicator { font-size: .75rem; color: var(--text3); display: none; }
+/* ═══ STATS BAR ═══ */
+.stats-bar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:9px 0;border-top:1px solid var(--border);margin-top:4px;
+  font-size:.73rem;color:var(--text3)
+}
+.stats-bar strong{color:var(--text2)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:.7rem;font-weight:600}
+.badge-ok{background:var(--ok-bg);color:var(--ok)}
+.badge-err{background:var(--err-bg);color:var(--err)}
+.badge-warn{background:var(--warn-bg);color:var(--warn)}
+
+/* ═══ VIDEO TYPE SELECTOR ═══ */
+.vtype-row{display:flex;gap:6px;flex-wrap:wrap}
+.vtype-btn{
+  border:1.5px solid var(--border);background:var(--surface);color:var(--text2);
+  border-radius:var(--rs);padding:5px 11px;font-size:.77rem;font-weight:600;
+  cursor:pointer;transition:all .14s;font-family:var(--font)
+}
+.vtype-btn.sel{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.vtype-btn:hover:not(.sel){background:var(--surface2);border-color:var(--border2);color:var(--text)}
+
+/* ═══ PREVIEW ═══ */
+.prev-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;gap:10px;flex-wrap:wrap
+}
+.prev-actions{display:flex;gap:6px;flex-wrap:wrap}
+.prev-empty{
+  border:1.5px dashed var(--border2);border-radius:var(--r);
+  padding:40px 20px;text-align:center;color:var(--text3);
+  font-size:.84rem;line-height:1.9
+}
+
+/* ═══ PREVIEW SCENE CARDS ═══ */
+.script-out{display:flex;flex-direction:column;gap:9px}
+.script-title{font-size:1.1rem;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
+.script-sub{font-size:.77rem;color:var(--text3);margin-bottom:14px;display:flex;gap:10px;flex-wrap:wrap}
+.script-sub span{display:flex;align-items:center;gap:4px}
+.p-scene{border:1px solid var(--border);border-radius:var(--r);background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
+.p-scene-head{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 12px;background:var(--surface2);border-bottom:1px solid var(--border)
+}
+.p-timecode{
+  font-family:var(--mono);font-size:.67rem;font-weight:700;
+  padding:2px 6px;border-radius:4px;background:var(--accent);color:var(--accent-fg);
+  white-space:nowrap;letter-spacing:.03em
+}
+.p-type{font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border-radius:4px}
+.p-idx{font-size:.65rem;color:var(--text3);margin-left:auto;font-family:var(--mono)}
+.p-scene-body{padding:10px 13px;display:flex;flex-direction:column;gap:7px}
+.p-narasi{font-size:.86rem;color:var(--text);line-height:1.65}
+.p-narasi.empty{color:var(--text3);font-style:italic}
+.p-popup{
+  font-size:.75rem;color:var(--text2);
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--rs);padding:5px 9px;font-family:var(--mono)
+}
+.p-popup-lbl{font-size:.62rem;color:var(--text3);text-transform:uppercase;letter-spacing:.09em;margin-bottom:2px;font-family:var(--font);font-weight:600}
+.p-dur-note{font-size:.68rem;color:var(--text3);font-family:var(--mono)}
+
+/* colour helpers */
+.ct-hook{background:var(--c-hook-bg);color:var(--c-hook)}
+.ct-masalah{background:var(--c-masalah-bg);color:var(--c-masalah)}
+.ct-poin{background:var(--c-poin-bg);color:var(--c-poin)}
+.ct-alur{background:var(--c-alur-bg);color:var(--c-alur)}
+.ct-narasi{background:var(--c-narasi-bg);color:var(--c-narasi)}
+.ct-kesimpulan{background:var(--c-kesimpulan-bg);color:var(--c-kesimpulan)}
+.ct-cta{background:var(--c-cta-bg);color:var(--c-cta)}
+
+/* ═══ AI PROMPT ═══ */
+.ai-box{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px;margin-top:14px;display:none
+}
+.ai-box.on{display:block}
+.ai-box pre{
+  font-family:var(--mono);font-size:.76rem;white-space:pre-wrap;
+  color:var(--text2);line-height:1.7;margin-top:9px
+}
+.ai-hdr{display:flex;align-items:center;justify-content:space-between}
+.ai-hdr strong{font-size:.78rem;color:var(--text)}
+
+/* ═══ TOAST ═══ */
+#toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:var(--accent);color:var(--accent-fg);
+  padding:8px 16px;border-radius:99px;font-size:.8rem;font-weight:500;
+  opacity:0;pointer-events:none;transition:all .22s;z-index:9999;
+  box-shadow:var(--shadow-md);white-space:nowrap
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══ DIVIDER ═══ */
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* ═══ POINT COUNT CONTROL ═══ */
+.count-ctrl{display:flex;align-items:center;gap:8px}
+.count-ctrl span{font-size:.82rem;font-weight:700;color:var(--text);min-width:28px;text-align:center}
+.cnt-btn{
+  width:26px;height:26px;border-radius:99px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text2);cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:all .13s;
+  font-family:var(--font);line-height:1
+}
+.cnt-btn:hover{background:var(--surface2);border-color:var(--border2);color:var(--text)}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <header>
-    <div class="logo">
-      <div class="logo-icon">SS</div>
-      <span>ShortScript</span>
-    </div>
-    <div class="header-right">
-      <span id="saved-indicator">Tersimpan</span>
-      <button class="btn-icon" id="theme-toggle" title="Ganti tema" aria-label="Toggle dark mode">
-        <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <div class="mobile-tabs">
-    <button class="mtab active" onclick="switchTab('form')">Form Input</button>
-    <button class="mtab" onclick="switchTab('preview')">Preview</button>
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="logo">
+    <div class="logo-mark">SS</div>
+    ShortScript
   </div>
+  <div class="hdr-right">
+    <span class="saved-lbl" id="saved-lbl">Tersimpan</span>
+    <button class="btn-icon" id="theme-btn" title="Toggle tema">
+      <svg id="ico-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg id="ico-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</header>
 
-  <main>
+<!-- ═══ MOBILE TABS ═══ -->
+<div class="m-tabs">
+  <button class="m-tab on" onclick="mTab('left')">Form</button>
+  <button class="m-tab" onclick="mTab('right')">Preview</button>
+</div>
 
-    <!-- ═══ KIRI: Form ═══ -->
-    <div class="col col-left" data-tab="form">
+<!-- ═══ MAIN ═══ -->
+<main>
 
-      <p class="section-title">Template Cepat</p>
-      <div class="toolbar" style="margin-bottom:8px">
-        <div class="select-wrap">
-          <select id="template-select" onchange="applyTemplate()">
-            <option value="">Pilih Template...</option>
-            <option value="edukasi">Edukasi</option>
-            <option value="bisnis">Bisnis</option>
-            <option value="teknologi">Teknologi</option>
-            <option value="kesehatan">Kesehatan</option>
-            <option value="fakta">Fakta Menarik</option>
-            <option value="storytelling">Storytelling</option>
-            <option value="motivasi">Motivasi</option>
+<!-- ──────────────── LEFT PANE ──────────────── -->
+<div class="pane pane-left" data-pane="left">
+
+  <!-- TEMA & TIPE VIDEO -->
+  <div class="gap-stack" style="margin-bottom:16px">
+
+    <div>
+      <p class="label-sm" style="margin-bottom:7px">Tema Konten</p>
+      <div class="gap-row">
+        <div class="sel-wrap">
+          <select id="sel-tema" onchange="onTema()">
+            <option value="">Pilih Tema...</option>
+            <option value="hardware">Teknologi — Hardware</option>
+            <option value="software">Teknologi — Software</option>
+            <option value="meme">Meme & Hiburan</option>
+            <option value="viral">Berita Viral</option>
+            <option value="ai">AI & Fakta Mengejutkan</option>
           </select>
         </div>
-        <button class="btn btn-danger" onclick="resetForm()">Reset</button>
+        <button class="btn btn-del" onclick="resetAll()">Reset</button>
       </div>
-      <div class="hook-guide" id="hook-guide"></div>
-
-      <div class="form-grid" id="main-form">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="f-judul">Judul Video</label>
-            <input type="text" id="f-judul" placeholder="Cth: 5 Cara Meningkatkan Fokus" oninput="onInput()">
-          </div>
-          <div class="form-group">
-            <label for="f-topik">Topik <span>(kata kunci)</span></label>
-            <input type="text" id="f-topik" placeholder="Cth: Produktivitas" oninput="onInput()">
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="f-hook">Hook <span>(0–3 detik)</span></label>
-          <textarea id="f-hook" rows="2" placeholder="Kalimat pembuka yang langsung memancing perhatian..." oninput="onInput()"></textarea>
-        </div>
-        <div class="form-group">
-          <label for="f-masalah">Masalah / Konteks <span>(3–8 detik)</span></label>
-          <textarea id="f-masalah" rows="2" placeholder="Jelaskan masalah atau konteks yang relevan..." oninput="onInput()"></textarea>
-        </div>
-        <div class="poin-block">
-          <div class="poin-label">Poin Utama 1 <span style="font-weight:400;color:var(--text3)">(8–18 detik)</span></div>
-          <div class="form-group"><label for="f-poin1">Narasi Poin 1</label><textarea id="f-poin1" rows="2" placeholder="Poin utama pertama..." oninput="onInput()"></textarea></div>
-          <div class="form-group"><label for="f-popup1">Popup Poin 1 <span>(teks singkat di layar)</span></label><input type="text" id="f-popup1" placeholder="Cth: Tidur 7–8 jam sehari" oninput="onInput()"></div>
-        </div>
-        <div class="poin-block">
-          <div class="poin-label">Poin Utama 2 <span style="font-weight:400;color:var(--text3)">(18–28 detik)</span></div>
-          <div class="form-group"><label for="f-poin2">Narasi Poin 2</label><textarea id="f-poin2" rows="2" placeholder="Poin utama kedua..." oninput="onInput()"></textarea></div>
-          <div class="form-group"><label for="f-popup2">Popup Poin 2</label><input type="text" id="f-popup2" placeholder="Cth: Kurangi distraksi digital" oninput="onInput()"></div>
-        </div>
-        <div class="poin-block">
-          <div class="poin-label">Poin Utama 3 <span style="font-weight:400;color:var(--text3)">(28–38 detik)</span></div>
-          <div class="form-group"><label for="f-poin3">Narasi Poin 3</label><textarea id="f-poin3" rows="2" placeholder="Poin utama ketiga..." oninput="onInput()"></textarea></div>
-          <div class="form-group"><label for="f-popup3">Popup Poin 3</label><input type="text" id="f-popup3" placeholder="Cth: Buat jadwal harian" oninput="onInput()"></div>
-        </div>
-        <div class="form-group">
-          <label for="f-kesimpulan">Kesimpulan <span>(38–50 detik)</span></label>
-          <textarea id="f-kesimpulan" rows="2" placeholder="Rangkum inti pesan dari video ini..." oninput="onInput()"></textarea>
-        </div>
-        <div class="form-group">
-          <label for="f-cta">Call to Action <span>(50–60 detik)</span></label>
-          <textarea id="f-cta" rows="2" placeholder="Ajak penonton untuk mengambil tindakan..." oninput="onInput()"></textarea>
-        </div>
-      </div>
-
-      <div class="stats-bar">
-        <span><strong id="word-count">0</strong> kata</span>
-        <span><strong id="dur-est">0</strong> detik estimasi</span>
-        <span id="dur-badge"></span>
-      </div>
-
-      <div style="margin-top:16px">
-        <button class="btn btn-primary" onclick="toggleAIPrompt()" id="ai-btn">Generate AI Prompt</button>
-        <div class="ai-prompt-box" id="ai-prompt-box">
-          <div class="ai-prompt-header">
-            <strong>Prompt untuk ChatGPT / Claude</strong>
-            <button class="btn" onclick="copyAIPrompt()" style="font-size:.75rem;padding:4px 10px">Salin Prompt</button>
-          </div>
-          <pre id="ai-prompt-text"></pre>
-        </div>
-      </div>
-
-    </div><!-- /col-left -->
-
-    <!-- ═══ KANAN: Preview ═══ -->
-    <div class="col col-right" data-tab="preview">
-
-      <div class="preview-header">
-        <p class="section-title" style="margin:0">Live Preview</p>
-        <div class="preview-actions">
-          <button class="btn" onclick="copyScript()">Salin Naskah</button>
-          <button class="btn" onclick="exportTXT()">Ekspor TXT</button>
-          <button class="btn" onclick="exportMD()">Ekspor MD</button>
-          <button class="btn btn-pdf" onclick="exportPDF()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-            Ekspor PDF
-          </button>
-        </div>
-      </div>
-
-      <div id="preview-output">
-        <div class="preview-empty">Mulai mengisi form di sebelah kiri<br>untuk melihat preview naskah secara realtime.</div>
-      </div>
-
+      <div class="guide-box" id="guide-box"></div>
     </div>
 
-  </main>
-</div>
+    <div>
+      <p class="label-sm" style="margin-bottom:7px">Tipe Video</p>
+      <div class="vtype-row" id="vtype-row">
+        <button class="vtype-btn sel" data-vtype="point" onclick="setVtype('point')">Point per Point</button>
+        <button class="vtype-btn" data-vtype="story" onclick="setVtype('story')">Storytelling</button>
+        <button class="vtype-btn" data-vtype="alur" onclick="setVtype('alur')">Alur Bertahap</button>
+      </div>
+      <div class="guide-box on" id="vtype-guide" style="margin-top:8px">
+        <strong>Point per Point:</strong> Video menjelaskan topik lewat poin-poin bernomor. Cocok untuk tips, fakta, dan daftar.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- INFO DASAR -->
+  <div class="gap-stack" style="margin-bottom:14px">
+    <p class="label-sm">Informasi Dasar</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="f-judul">Judul Video</label>
+        <input type="text" id="f-judul" placeholder="Judul menarik..." oninput="onInput()">
+      </div>
+      <div class="field">
+        <label for="f-topik">Topik <span class="hint">(kata kunci)</span></label>
+        <input type="text" id="f-topik" placeholder="CPU, GPU, React..." oninput="onInput()">
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGMEN TETAP: HOOK -->
+  <div class="sec-card" style="margin-bottom:10px">
+    <div class="sec-card-head">
+      <span class="sec-card-title">Hook <span style="font-weight:400;color:var(--text3)">(0–3 dtk)</span></span>
+    </div>
+    <div class="sec-card-body">
+      <div class="field">
+        <label for="f-hook">Kalimat Hook</label>
+        <textarea id="f-hook" rows="2" placeholder="Kalimat pertama yang bikin orang berhenti scroll..." oninput="onInput()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGMEN TETAP: MASALAH / KONTEKS -->
+  <div class="sec-card" style="margin-bottom:10px">
+    <div class="sec-card-head">
+      <span class="sec-card-title" id="masalah-title">Masalah / Konteks <span style="font-weight:400;color:var(--text3)">(3–8 dtk)</span></span>
+    </div>
+    <div class="sec-card-body">
+      <div class="field">
+        <label for="f-masalah" id="masalah-label">Narasi Masalah / Konteks</label>
+        <textarea id="f-masalah" rows="2" placeholder="Jelaskan situasi awal atau masalah yang relevan..." oninput="onInput()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGMEN DINAMIS -->
+  <div style="margin-bottom:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+      <p class="label-sm" id="seg-section-title">Poin Utama</p>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="count-ctrl">
+          <button class="cnt-btn" onclick="removeSeg()">−</button>
+          <span id="seg-count">3</span>
+          <button class="cnt-btn" onclick="addSeg()">+</button>
+        </div>
+        <button class="btn btn-add" onclick="addSeg()">+ Tambah Segmen</button>
+      </div>
+    </div>
+    <div class="seg-list" id="seg-list"></div>
+  </div>
+
+  <!-- SEGMEN TETAP: KESIMPULAN & CTA -->
+  <div class="sec-card" style="margin-bottom:10px">
+    <div class="sec-card-head">
+      <span class="sec-card-title" id="kesimpulan-title">Kesimpulan</span>
+    </div>
+    <div class="sec-card-body">
+      <div class="field">
+        <label for="f-kesimpulan">Narasi Kesimpulan</label>
+        <textarea id="f-kesimpulan" rows="2" placeholder="Rangkum inti pesan dari video ini..." oninput="onInput()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-card" style="margin-bottom:10px">
+    <div class="sec-card-head">
+      <span class="sec-card-title">Call to Action</span>
+    </div>
+    <div class="sec-card-body">
+      <div class="field">
+        <label for="f-cta">Narasi CTA</label>
+        <textarea id="f-cta" rows="2" placeholder="Ajak penonton like, follow, komentar, atau bertindak..." oninput="onInput()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <span><strong id="st-words">0</strong> kata</span>
+    <span><strong id="st-dur">0</strong> dtk estimasi</span>
+    <span id="st-badge"></span>
+    <span><strong id="st-segs">0</strong> segmen</span>
+  </div>
+
+  <!-- AI PROMPT -->
+  <div style="margin-top:14px">
+    <button class="btn btn-pri" id="ai-btn" onclick="toggleAI()">Generate AI Prompt</button>
+    <div class="ai-box" id="ai-box">
+      <div class="ai-hdr">
+        <strong>Prompt untuk ChatGPT / Claude</strong>
+        <button class="btn" onclick="copyAI()" style="font-size:.73rem;padding:3px 9px">Salin</button>
+      </div>
+      <pre id="ai-text"></pre>
+    </div>
+  </div>
+
+</div><!-- /pane-left -->
+
+<!-- ──────────────── RIGHT PANE ──────────────── -->
+<div class="pane pane-right" data-pane="right">
+
+  <div class="prev-header">
+    <p class="label-sm" style="margin:0">Live Preview</p>
+    <div class="prev-actions">
+      <button class="btn" onclick="copyScript()">Salin Naskah</button>
+      <button class="btn" onclick="exportTXT()">TXT</button>
+      <button class="btn" onclick="exportMD()">MD</button>
+      <button class="btn btn-pdf" onclick="exportPDF()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Ekspor PDF
+      </button>
+    </div>
+  </div>
+
+  <div id="preview-out">
+    <div class="prev-empty">Mulai isi form kiri untuk melihat<br>preview naskah secara realtime.</div>
+  </div>
+
+</div><!-- /pane-right -->
+</main>
+</div><!-- /app -->
 
 <div id="toast"></div>
 
 <script>
-// ─── Fields ───
-const FIELDS = ['f-judul','f-topik','f-hook','f-masalah','f-poin1','f-popup1','f-poin2','f-popup2','f-poin3','f-popup3','f-kesimpulan','f-cta'];
-
-// ─── Templates ───
-const TEMPLATES = {
-  edukasi: {
-    judul:'Judul Konten Edukatif',topik:'Pendidikan, Belajar',
-    hook:'Tahukah kamu fakta ini tentang cara kerja otak?',
-    masalah:'Banyak orang belajar selama berjam-jam tapi hasilnya tidak maksimal karena salah metode.',
-    poin1:'Metode pertama: belajar dengan interval. Otak menyimpan informasi lebih baik dengan sesi belajar pendek yang diulang.',popup1:'Belajar 25 menit, istirahat 5 menit',
-    poin2:'Metode kedua: aktif mengingat. Coba jawab pertanyaan tanpa melihat catatan.',popup2:'Tes dirimu sendiri setiap hari',
-    poin3:'Metode ketiga: ajarkan kembali. Jelaskan materi kepada orang lain untuk memastikan pemahamanmu kuat.',popup3:'Ajarkan = pelajari lebih dalam',
-    kesimpulan:'Belajar yang efektif bukan soal durasi, tapi strategi yang tepat.',
-    cta:'Simpan video ini dan coba satu metode hari ini.',
-    guide:'<strong>Hook Edukasi:</strong> Mulai dengan fakta mengejutkan, pertanyaan retoris, atau mitos yang umum dipercaya.'
+/* ═══════════════════════════════════════════
+   DATA — TEMA
+═══════════════════════════════════════════ */
+const TEMA = {
+  hardware:{
+    guide:`<strong>Tema: Teknologi Hardware.</strong> Fokus pada spesifikasi, performa nyata, perbandingan chip/GPU, atau unboxing. Hook terbaik: angka benchmark atau klaim yang mengejutkan.`,
+    defaults:{
+      judul:'Kenapa GPU Ini Bisa Kalahkan Kartu Dua Kali Lebih Mahal',topik:'GPU, Gaming, Hardware',
+      hook:'Kartu grafis seharga 3 juta ini mengalahkan pesaingnya yang dijual 6 juta. Ini bukan klik-bait.',
+      masalah:'Banyak gamer overspend untuk GPU karena tertipu nama brand, padahal ada opsi yang jauh lebih value-for-money di pasaran saat ini.',
+      segs:[
+        {narasi:'Performa rasterization keduanya hampir identik di resolusi 1080p, bedanya hanya 4–6 FPS rata-rata pada game AAA.',popup:'Selisih FPS nyaris tidak terasa'},
+        {narasi:'Konsumsi daya GPU yang lebih murah justru 30 watt lebih rendah, artinya tagihan listrik dan panas di casing lebih terkendali.',popup:'Lebih hemat 30W listrik'},
+        {narasi:'Driver dan ekosistem software keduanya sudah mature, tapi versi budget punya driver update lebih stabil di 6 bulan terakhir.',popup:'Driver stabil = lebih minim crash'},
+      ],
+      kesimpulan:'Budget bukan halangan untuk performa solid. Kenali kebutuhanmu sebelum memilih GPU.',
+      cta:'Kalau video ini membantu, share ke grup gaming-mu. Komentar GPU apa yang kamu pakai sekarang.'
+    },
+    vtype_hint:{
+      point:'Cocok: bandingkan spesifikasi poin per poin, tips beli hardware, atau daftar GPU terbaik.',
+      story:'Cocok: cerita pengalaman upgrade PC, perjalanan build rig dari nol.',
+      alur:'Cocok: alur cara kerja CPU, proses produksi chip, atau tahapan benchmark.'
+    }
   },
-  bisnis: {
-    judul:'Strategi Bisnis yang Sering Diabaikan',topik:'Bisnis, Entrepreneurship',
-    hook:'Satu keputusan ini bisa menggandakan pendapatan bisnismu.',
-    masalah:'Banyak pelaku usaha fokus menarik pelanggan baru, padahal mempertahankan pelanggan lama jauh lebih murah dan menguntungkan.',
-    poin1:'Bangun sistem follow-up. Hubungi pelanggan lama secara berkala dengan penawaran relevan.',popup1:'Retensi pelanggan = profit lebih tinggi',
-    poin2:'Buat program loyalitas sederhana. Reward pelanggan setia dengan diskon atau akses eksklusif.',popup2:'Pelanggan setia beli 67% lebih banyak',
-    poin3:'Minta ulasan dan testimoni. Bukti sosial adalah alat pemasaran paling powerful.',popup3:'Testimoni = kepercayaan gratis',
-    kesimpulan:'Bisnis yang bertahan lama membangun hubungan, bukan hanya transaksi.',
-    cta:'Terapkan satu strategi ini minggu ini dan lihat perbedaannya.',
-    guide:'<strong>Hook Bisnis:</strong> Gunakan angka spesifik, hasil nyata, atau kesalahan umum yang langsung relevan bagi pebisnis.'
+  software:{
+    guide:`<strong>Tema: Teknologi Software.</strong> Cocok untuk tutorial singkat, perbandingan tools, tips produktivitas, atau deep-dive fitur baru. Hook terbaik: masalah umum yang langsung solusinya ada di video.`,
+    defaults:{
+      judul:'5 Shortcut VS Code yang Developer Senior Sembunyikan',topik:'VS Code, Produktivitas, Dev Tools',
+      hook:'Developer senior bisa koding 2x lebih cepat bukan karena lebih pintar, tapi karena tahu shortcut ini.',
+      masalah:'Kebanyakan developer junior menghabiskan waktu navigasi file dan edit manual yang sebenarnya bisa otomatis dalam satu tombol.',
+      segs:[
+        {narasi:'Ctrl+Shift+P membuka command palette. Dari sini kamu bisa akses hampir semua fitur VS Code tanpa menyentuh menu.',popup:'Ctrl+Shift+P = akses semua fitur'},
+        {narasi:'Alt+klik membuat multiple cursor sekaligus. Edit 20 baris dalam satu gerakan, tanpa copy-paste berulang.',popup:'Alt+Klik = multi cursor'},
+        {narasi:'Ctrl+G langsung lompat ke nomor baris tertentu. Tidak perlu scroll panjang ketika debugging error.',popup:'Ctrl+G = langsung ke baris'},
+      ],
+      kesimpulan:'Tools yang sama bisa menghasilkan output berbeda tergantung siapa yang menggunakannya. Kuasai alatmu.',
+      cta:'Coba satu shortcut ini hari ini. Komen shortcut favoritmu di bawah.'
+    },
+    vtype_hint:{
+      point:'Cocok: daftar fitur, tips shortcut, perbandingan library/framework.',
+      story:'Cocok: pengalaman pindah dari satu stack ke stack lain, cerita bug yang susah dipecahkan.',
+      alur:'Cocok: alur cara kerja sebuah sistem, proses deployment, atau bagaimana request HTTP berjalan.'
+    }
   },
-  teknologi: {
-    judul:'Fitur AI yang Belum Banyak Diketahui',topik:'Teknologi, AI, Produktivitas',
-    hook:'Kamu bisa menghemat 3 jam kerja setiap hari dengan alat ini.',
-    masalah:'Banyak orang menggunakan AI hanya untuk hal-hal dasar, padahal potensinya jauh lebih besar dari yang kita bayangkan.',
-    poin1:'Gunakan AI sebagai asisten riset. Buat prompt spesifik untuk meringkas dokumen panjang dalam hitungan detik.',popup1:'Prompt spesifik = hasil lebih akurat',
-    poin2:'Otomasi pekerjaan berulang. Buat template prompt untuk email, laporan, dan konten rutin.',popup2:'Template prompt menghemat waktu',
-    poin3:'Kombinasikan beberapa alat AI. Setiap alat punya kelebihan berbeda untuk tugas yang berbeda.',popup3:'Pilih alat yang sesuai kebutuhan',
-    kesimpulan:'AI bukan pengganti kerja keras, tapi alat untuk kerja lebih cerdas.',
-    cta:'Coba satu alat AI baru minggu ini dan bagikan hasilnya.',
-    guide:'<strong>Hook Teknologi:</strong> Mulai dengan manfaat konkret berupa penghematan waktu, uang, atau upaya yang langsung terasa relevan.'
+  meme:{
+    guide:`<strong>Tema: Meme & Hiburan.</strong> Konten ringan, relatable, dan memancing komentar. Hook: situasi sehari-hari yang langsung dikenali audiens. Nada: santai, humoris, tapi tetap ada insight.`,
+    defaults:{
+      judul:'Ketika Code-mu Jalan di Local tapi Mati di Production',topik:'Developer Humor, Coding Life',
+      hook:'It works on my machine. Empat kata yang paling ditakuti setiap tim DevOps di planet ini.',
+      masalah:'Setiap developer pernah ada di posisi ini: semua tes hijau, demo lancar, lalu detik setelah deploy ke production... server 500.',
+      segs:[
+        {narasi:'Tahap pertama: denial. Pasti ada yang salah di server. Pasti. Buka logs, tidak ada error yang masuk akal.',popup:'Fase 1: Ini bukan salah aku'},
+        {narasi:'Tahap kedua: investigasi akut. Stack trace di-copy ke Google, ChatGPT, Stack Overflow, dan grup WA alumni.',popup:'Fase 2: Tanya semua orang'},
+        {narasi:'Tahap ketiga: penemuan memalukan. Environment variable yang lupa di-set. Satu baris. Sudah 4 jam.',popup:'Fase 3: env variable terlupakan'},
+      ],
+      kesimpulan:'Setiap developer hebat punya story memalukan seperti ini. Yang membedakan adalah mereka tidak berhenti.',
+      cta:'Komen cerita production bug paling parah yang pernah kamu alami. Tag teman dev-mu.'
+    },
+    vtype_hint:{
+      point:'Cocok: daftar situasi relatable, tahapan meme (fase 1, 2, 3).',
+      story:'Cocok: cerita satu kejadian lucu atau memalukan secara naratif.',
+      alur:'Cocok: alur spiral overthinking, atau proses debugging yang makin dalam.'
+    }
   },
-  kesehatan: {
-    judul:'Kebiasaan Kecil yang Mengubah Kesehatan',topik:'Kesehatan, Gaya Hidup',
-    hook:'Perubahan kecil ini lebih efektif dari diet ketat yang pernah kamu coba.',
-    masalah:'Banyak orang gagal menjaga kesehatan karena mencoba perubahan drastis yang tidak bisa dipertahankan jangka panjang.',
-    poin1:'Minum air putih segera setelah bangun tidur. Ini membantu menghidrasi tubuh dan memulai metabolisme.',popup1:'Minum 2 gelas air saat bangun pagi',
-    poin2:'Berjalan 10 menit setelah makan. Ini membantu mengatur kadar gula darah secara alami.',popup2:'Jalan kaki ringan setelah makan',
-    poin3:'Tidur dan bangun di jam yang sama setiap hari. Ritme sirkadian yang stabil meningkatkan kualitas istirahat.',popup3:'Jadwal tidur konsisten setiap hari',
-    kesimpulan:'Kesehatan dibangun dari kebiasaan kecil yang dilakukan secara konsisten.',
-    cta:'Pilih satu kebiasaan ini dan lakukan selama 7 hari berturut-turut.',
-    guide:'<strong>Hook Kesehatan:</strong> Kontraskan pendekatan yang sudah dicoba dan gagal dengan solusi yang lebih mudah dan realistis.'
+  viral:{
+    guide:`<strong>Tema: Berita Viral.</strong> Kecepatan dan konteks adalah kuncinya. Hook: fakta paling mengejutkan dari berita tersebut. Sertakan konteks yang orang belum tahu dari berita yang sama.`,
+    defaults:{
+      judul:'Apa yang Sebenarnya Terjadi di Balik Berita Viral Ini',topik:'Berita, Analisis, Fakta',
+      hook:'Semua orang sudah tahu beritanya. Tapi 90% orang tidak tahu konteks sebenarnya di balik kejadian ini.',
+      masalah:'Berita viral sering dikonsumsi sebagai headline saja tanpa memahami latar belakang, kronologi, dan dampak sesungguhnya yang jauh lebih kompleks.',
+      segs:[
+        {narasi:'Kronologi sebenarnya dimulai jauh sebelum viral. Ada kejadian awal yang luput dari perhatian media mainstream.',popup:'Konteks awal yang terlewat'},
+        {narasi:'Pihak yang terlibat memiliki latar belakang yang perlu dipahami. Tidak ada cerita satu sisi dalam kejadian ini.',popup:'Dua sisi cerita'},
+        {narasi:'Dampak nyata dari kejadian ini baru terlihat setelah seminggu berlalu, ketika media sudah pindah ke topik lain.',popup:'Dampak yang tidak diliput'},
+      ],
+      kesimpulan:'Berita viral baru setengah cerita. Konteks adalah sisa setengahnya yang paling penting.',
+      cta:'Bagikan video ini ke orang yang hanya baca headline. Komentar pendapatmu di bawah.'
+    },
+    vtype_hint:{
+      point:'Cocok: breakdown fakta penting, analisis per aspek berita.',
+      story:'Cocok: ceritakan kronologi kejadian viral secara naratif dari awal sampai dampaknya.',
+      alur:'Cocok: timeline peristiwa, bagaimana suatu isu berkembang dari kecil sampai viral.'
+    }
   },
-  fakta: {
-    judul:'Fakta Mengejutkan yang Perlu Kamu Tahu',topik:'Fakta, Ilmu Pengetahuan',
-    hook:'Fakta ini akan mengubah cara kamu melihat dunia sehari-hari.',
-    masalah:'Ada banyak hal di sekitar kita yang terlihat biasa, padahal menyimpan fakta ilmiah yang luar biasa.',
-    poin1:'Otak manusia tidak bisa membedakan antara kenangan nyata dan imajinasi yang sangat vivid.',popup1:'Otak mengisi celah memori dengan tebakan',
-    poin2:'Setiap sel di tubuhmu memiliki salinan lengkap DNA-mu, sekitar 3 miliar pasang basa.',popup2:'DNA tubuh = 2 meter per sel',
-    poin3:'Waktu yang dirasakan otak melambat saat menghadapi situasi baru atau berbahaya.',popup3:'Otak memperlambat persepsi waktu',
-    kesimpulan:'Dunia jauh lebih menakjubkan dari yang tampak di permukaan.',
-    cta:'Bagikan fakta ini ke satu orang yang kamu pikir perlu tahu.',
-    guide:'<strong>Hook Fakta:</strong> Langsung sajikan fakta paling mengejutkan di kalimat pertama.'
-  },
-  storytelling: {
-    judul:'Pelajaran dari Kegagalan Nyata',topik:'Pengalaman, Cerita Nyata',
-    hook:'Dua tahun lalu saya kehilangan segalanya. Ini yang saya pelajari.',
-    masalah:'Saat itu semua tampak baik-baik saja dari luar, tapi di dalam saya tahu sesuatu yang penting sedang salah arah.',
-    poin1:'Pelajaran pertama: jangan abaikan tanda-tanda kecil. Setiap masalah besar dimulai dari sinyal kecil yang diabaikan.',popup1:'Perhatikan sinyal awal, jangan tunda',
-    poin2:'Pelajaran kedua: minta bantuan lebih awal. Kebanggaan yang berlebihan membuat saya terlambat bertindak.',popup2:'Meminta bantuan adalah tanda kekuatan',
-    poin3:'Pelajaran ketiga: gagal bukan akhir. Kegagalan mengajarkan hal yang tidak bisa diajarkan kesuksesan.',popup3:'Gagal = data berharga untuk berhasil',
-    kesimpulan:'Kegagalan terbesar saya menjadi pondasi terkuat untuk langkah selanjutnya.',
-    cta:'Ceritakan di komentar: apa pelajaran terbesar dari kegagalanmu?',
-    guide:'<strong>Hook Storytelling:</strong> Mulai dari titik paling emosional atau dramatis dalam cerita, bukan dari awal kronologis.'
-  },
-  motivasi: {
-    judul:'Satu Perubahan Mindset yang Mengubah Segalanya',topik:'Motivasi, Pengembangan Diri',
-    hook:'Satu perubahan cara berpikir ini lebih kuat dari semua motivasi yang pernah kamu dengar.',
-    masalah:'Kebanyakan konten motivasi terasa baik sesaat tapi tidak mengubah tindakan nyata karena tidak menyentuh akar masalahnya.',
-    poin1:'Ganti "harus" dengan "memilih". Rasa kontrol atas pilihan sendiri menciptakan motivasi intrinsik yang bertahan.',popup1:'Saya memilih, bukan dipaksa',
-    poin2:'Fokus pada proses, bukan hasil. Hasil di luar kendali, tapi tindakan hari ini ada di tanganmu.',popup2:'Apa yang bisa saya lakukan hari ini?',
-    poin3:'Rayakan progres kecil. Otak merespons penghargaan dengan terus bergerak maju.',popup3:'Progres kecil = momentum besar',
-    kesimpulan:'Motivasi yang bertahan bukan datang dari luar, tapi dibangun dari dalam dengan pilihan sadar setiap hari.',
-    cta:'Terapkan satu perubahan mindset ini mulai hari ini dan catat perbedaannya setelah 7 hari.',
-    guide:'<strong>Hook Motivasi:</strong> Tantang asumsi umum atau tawarkan perspektif yang berlawanan dengan ekspektasi audiens.'
+  ai:{
+    guide:`<strong>Tema: AI & Fakta Mengejutkan.</strong> Audiens senang dengan angka, perbandingan, dan "ternyata" moments. Hook: fakta yang langsung kontradiktif dengan asumsi umum.`,
+    defaults:{
+      judul:'AI Ini Lebih Pintar dari 99.9% Manusia dalam Satu Hal Ini',topik:'AI, Machine Learning, Fakta',
+      hook:'Model AI ini baru saja lulus ujian kedokteran dengan skor lebih tinggi dari rata-rata dokter sungguhan. Tanpa belajar satu hari pun.',
+      masalah:'Banyak orang masih menganggap AI hanya alat canggih untuk chat. Kenyataannya, kemampuannya sudah melampaui ekspektasi paling optimistis sekalipun.',
+      segs:[
+        {narasi:'Dalam benchmark medis USMLE, GPT-4 mencapai skor passing rate dengan margin yang jauh melampaui persyaratan minimum untuk dokter manusia.',popup:'AI lulus ujian dokter'},
+        {narasi:'Model ini tidak pernah "belajar" dalam arti tradisional. Ia dilatih dari teks jutaan dokumen dan mengekstrak pola yang manusia tidak bisa lihat.',popup:'Belajar dari pola, bukan hafalan'},
+        {narasi:'Yang lebih mengejutkan: ketika diberi soal baru yang tidak pernah ada di data latihannya, model ini masih bisa bernalar secara logis untuk menemukan jawaban.',popup:'Generalisasi di luar data latihan'},
+      ],
+      kesimpulan:'AI bukan pengganti dokter. Tapi dokter yang menggunakan AI akan menggantikan dokter yang tidak menggunakannya.',
+      cta:'Kira-kira profesi apa yang paling cepat terdampak AI? Jawab di komentar.'
+    },
+    vtype_hint:{
+      point:'Cocok: daftar fakta mengejutkan tentang AI, kemampuan spesifik model tertentu.',
+      story:'Cocok: cerita penemuan AI, perjalanan seseorang menemukan AI mengubah hidupnya.',
+      alur:'Cocok: bagaimana AI bekerja step-by-step, evolusi AI dari tahun ke tahun.'
+    }
   }
 };
 
-// ─── Theme ───
-function initTheme() { setTheme(localStorage.getItem('ss-theme') || 'light'); }
-function setTheme(t) {
-  document.documentElement.setAttribute('data-theme', t);
-  document.getElementById('icon-sun').style.display = t==='dark'?'block':'none';
-  document.getElementById('icon-moon').style.display = t==='dark'?'none':'block';
-  localStorage.setItem('ss-theme', t);
-}
-document.getElementById('theme-toggle').onclick = () => setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+/* ═══ VTYPE CONFIG ═══ */
+const VTYPE = {
+  point:{
+    guide:'<strong>Point per Point:</strong> Video menjelaskan topik lewat poin-poin bernomor. Cocok untuk tips, fakta, daftar, dan perbandingan.',
+    segTitle:'Poin Utama',masalahTitle:'Masalah / Konteks',masalahPh:'Jelaskan situasi awal atau masalah yang relevan...',
+    kesimpulanTitle:'Kesimpulan',
+    segLabel:n=>`Poin ${n}`,segPh:'Narasi poin ini...',popupLabel:'Popup Layar',popupPh:'Teks singkat 3–6 kata...',
+    segType:'poin',segTypeLabel:n=>`Poin ${n}`
+  },
+  story:{
+    guide:'<strong>Storytelling:</strong> Video bercerita mengalir tanpa poin bernomor. Membangun emosi lewat narasi, konflik, dan resolusi. Tidak harus berpola daftar.',
+    segTitle:'Babak Cerita',masalahTitle:'Latar / Setup Cerita',masalahPh:'Perkenalkan situasi awal dan karakter atau konteks cerita...',
+    kesimpulanTitle:'Resolusi & Pelajaran',
+    segLabel:n=>['Konflik','Puncak','Balik','Iktisar','Titik Balik','Krisis','Pencerahan','Transformasi','Tantangan','Perubahan','Babak'][Math.min(n-1,10)],
+    segPh:'Lanjutkan cerita di babak ini...',popupLabel:'Highlight Momen',popupPh:'Kutipan atau momen kunci...',
+    segType:'narasi',segTypeLabel:n=>`Babak ${n}`
+  },
+  alur:{
+    guide:'<strong>Alur Bertahap:</strong> Video mengikuti urutan tahapan yang logis dan progresif. Cocok untuk tutorial proses, cara kerja sistem, atau evolusi suatu topik.',
+    segTitle:'Tahapan Alur',masalahTitle:'Titik Awal / Latar Belakang',masalahPh:'Dari mana alur ini dimulai? Kondisi awal sebelum prosesnya berjalan...',
+    kesimpulanTitle:'Hasil Akhir / Dampak',
+    segLabel:n=>`Tahap ${n}`,segPh:'Apa yang terjadi di tahap ini...',popupLabel:'Kunci Tahap',popupPh:'Kata/frasa penting...',
+    segType:'alur',segTypeLabel:n=>`Tahap ${n}`
+  }
+};
 
-// ─── Mobile tabs ───
-function switchTab(tab) {
-  document.querySelectorAll('[data-tab]').forEach(el => el.classList.remove('tab-active'));
-  document.querySelector(`[data-tab="${tab}"]`).classList.add('tab-active');
-  document.querySelectorAll('.mtab').forEach((b,i) => b.classList.toggle('active',(i===0&&tab==='form')||(i===1&&tab==='preview')));
-}
-if (window.innerWidth <= 900) switchTab('form');
+/* ═══ STATE ═══ */
+let vtype = 'point';
+let segments = [{narasi:'',popup:''},{narasi:'',popup:''},{narasi:'',popup:''}];
+const WORDS_PER_SEC = 2.5; // speaking pace
+const CHAR_PER_SEC  = 12;  // fallback
 
-// ─── Helpers ───
-function val(id) { const el=document.getElementById(id); return el?el.value.trim():''; }
-function setVal(id,v) { const el=document.getElementById(id); if(el) el.value=v; }
-function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+/* ═══ INIT ═══ */
+initTheme();
+loadState();
+renderSegs();
+onInput();
+if(window.innerWidth<=900) mTab('left');
 
-// ─── LocalStorage ───
-function saveData() {
-  const data = {}; FIELDS.forEach(f=>data[f]=val(f));
-  localStorage.setItem('ss-data', JSON.stringify(data));
-  const si = document.getElementById('saved-indicator');
-  si.style.display='inline'; clearTimeout(si._t);
-  si._t = setTimeout(()=>si.style.display='none', 1500);
+/* ═══ THEME ═══ */
+function initTheme(){ setTheme(localStorage.getItem('ss-theme')||'light'); }
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('ico-sun').style.display = t==='dark'?'block':'none';
+  document.getElementById('ico-moon').style.display = t==='dark'?'none':'block';
+  localStorage.setItem('ss-theme',t);
 }
-function loadData() {
-  try { const raw=localStorage.getItem('ss-data'); if(!raw)return; const data=JSON.parse(raw); FIELDS.forEach(f=>{if(data[f]!==undefined)setVal(f,data[f]);}); } catch(e){}
+document.getElementById('theme-btn').onclick = ()=> setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+
+/* ═══ MOBILE TABS ═══ */
+function mTab(side){
+  document.querySelectorAll('[data-pane]').forEach(el=>el.classList.remove('pane-on'));
+  document.querySelector(`[data-pane="${side}"]`).classList.add('pane-on');
+  document.querySelectorAll('.m-tab').forEach((b,i)=>b.classList.toggle('on',(i===0&&side==='left')||(i===1&&side==='right')));
 }
 
-// ─── Template ───
-function applyTemplate() {
-  const key = document.getElementById('template-select').value;
-  const guide = document.getElementById('hook-guide');
-  if(!key){guide.classList.remove('visible');return;}
-  const t = TEMPLATES[key]; if(!t) return;
-  ['judul','topik','hook','masalah','poin1','popup1','poin2','popup2','poin3','popup3','kesimpulan','cta'].forEach(k=>setVal('f-'+k,t[k]||''));
-  guide.innerHTML = t.guide; guide.classList.add('visible');
+/* ═══ HELPERS ═══ */
+function v(id){ const el=document.getElementById(id); return el?el.value.trim():''; }
+function sv(id,val){ const el=document.getElementById(id); if(el) el.value=val; }
+function esc(s){ return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+function wc(s){ return s.trim()?s.trim().split(/\s+/).length:0; }
+function estSec(text){ const w=wc(text); return w>0 ? Math.round(w/WORDS_PER_SEC) : Math.round((text||'').length/CHAR_PER_SEC); }
+
+/* ═══ TEMA ═══ */
+function onTema(){
+  const key = document.getElementById('sel-tema').value;
+  const gb = document.getElementById('guide-box');
+  if(!key){ gb.classList.remove('on'); return; }
+  const t = TEMA[key];
+  gb.innerHTML = t.guide; gb.classList.add('on');
+  // apply defaults
+  const d = t.defaults;
+  sv('f-judul',d.judul); sv('f-topik',d.topik);
+  sv('f-hook',d.hook); sv('f-masalah',d.masalah);
+  sv('f-kesimpulan',d.kesimpulan); sv('f-cta',d.cta);
+  // reset segments
+  segments = d.segs.map(s=>({narasi:s.narasi,popup:s.popup||''}));
+  renderSegs();
+  // update vtype hint if tema has one
+  updateVtypeGuide();
   onInput();
 }
 
-// ─── Reset ───
-function resetForm() {
-  if(!confirm('Reset semua isian?'))return;
-  FIELDS.forEach(f=>setVal(f,''));
-  document.getElementById('template-select').value='';
-  document.getElementById('hook-guide').classList.remove('visible');
-  document.getElementById('ai-prompt-box').classList.remove('visible');
-  localStorage.removeItem('ss-data'); onInput(); toast('Form direset');
+/* ═══ VIDEO TYPE ═══ */
+function setVtype(t){
+  vtype = t;
+  document.querySelectorAll('.vtype-btn').forEach(b=>b.classList.toggle('sel',b.dataset.vtype===t));
+  updateVtypeGuide();
+  updateLabels();
+  renderSegs();
+  onInput();
 }
-
-// ─── Stats ───
-function countWords(s){ return s.trim()?s.trim().split(/\s+/).length:0; }
-function updateStats() {
-  const all = FIELDS.filter(f=>!['f-judul','f-topik'].includes(f)).map(f=>val(f)).join(' ');
-  const wc=countWords(all), dur=Math.round(wc/2.5);
-  document.getElementById('word-count').textContent=wc;
-  document.getElementById('dur-est').textContent=dur;
-  const badge=document.getElementById('dur-badge');
-  if(!wc){badge.innerHTML='';return;}
-  if(dur<30) badge.innerHTML='<span class="badge badge-red">Terlalu Pendek</span>';
-  else if(dur<=65) badge.innerHTML='<span class="badge badge-green">Ideal (45–60 dtk)</span>';
-  else badge.innerHTML='<span class="badge badge-amber">Terlalu Panjang</span>';
-}
-
-// ─── Preview ───
-function buildPreview() {
-  const [judul,topik,hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta] = FIELDS.map(f=>val(f));
-  const any=[judul,topik,hook,masalah,poin1,poin2,poin3,kesimpulan,cta].some(v=>v.length>0);
-  const out=document.getElementById('preview-output');
-  if(!any){out.innerHTML='<div class="preview-empty">Mulai mengisi form di sebelah kiri<br>untuk melihat preview naskah secara realtime.</div>';return;}
-  function scene(tb,tc,tl,narasi,popup){
-    return `<div class="scene-card"><div class="scene-head"><span class="time-badge">${tb}</span><span class="scene-type ${tc}">${tl}</span></div><div class="scene-body">${narasi?`<div class="scene-narasi">${esc(narasi)}</div>`:'<div class="scene-narasi" style="color:var(--text3);font-style:italic">Belum diisi...</div>'}${popup?`<div class="scene-popup"><div class="scene-popup-label">Popup Layar</div>${esc(popup)}</div>`:''}</div></div>`;
+function updateVtypeGuide(){
+  const tema = document.getElementById('sel-tema').value;
+  const cfg = VTYPE[vtype];
+  let html = cfg.guide;
+  if(tema && TEMA[tema] && TEMA[tema].vtype_hint && TEMA[tema].vtype_hint[vtype]){
+    html += `<br><br><em>${TEMA[tema].vtype_hint[vtype]}</em>`;
   }
-  out.innerHTML=`<div class="script-output">${judul?`<div class="script-title">${esc(judul)}</div>`:''}${topik?`<div class="script-topic">Topik: ${esc(topik)}</div>`:''}${scene('0 – 3 detik','st-hook','Hook',hook,'')}${scene('3 – 8 detik','st-masalah','Masalah',masalah,'')}${scene('8 – 18 detik','st-poin','Poin 1',poin1,popup1)}${scene('18 – 28 detik','st-poin','Poin 2',poin2,popup2)}${scene('28 – 38 detik','st-poin','Poin 3',poin3,popup3)}${scene('38 – 50 detik','st-kesimpulan','Kesimpulan',kesimpulan,'')}${scene('50 – 60 detik','st-cta','CTA',cta,'')}</div>`;
+  document.getElementById('vtype-guide').innerHTML = html;
+}
+function updateLabels(){
+  const cfg = VTYPE[vtype];
+  document.getElementById('seg-section-title').textContent = cfg.segTitle;
+  document.getElementById('masalah-title').innerHTML = cfg.masalahTitle+' <span style="font-weight:400;color:var(--text3)">(3–8 dtk)</span>';
+  document.getElementById('masalah-label').textContent = 'Narasi '+cfg.masalahTitle;
+  document.getElementById('f-masalah').placeholder = cfg.masalahPh;
+  document.getElementById('kesimpulan-title').textContent = cfg.kesimpulanTitle;
 }
 
-// ─── Plain text ───
-function buildPlainText() {
-  const [judul,topik,hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta]=FIELDS.map(f=>val(f));
+/* ═══ SEGMENTS ═══ */
+function renderSegs(){
+  const cfg = VTYPE[vtype];
+  const list = document.getElementById('seg-list');
+  list.innerHTML = '';
+  segments.forEach((seg,i)=>{
+    const div = document.createElement('div');
+    div.className = 'seg-item';
+    div.dataset.idx = i;
+    const showPopup = (vtype==='point'||vtype==='story'||vtype==='alur');
+    div.innerHTML = `
+      <div class="seg-item-head">
+        <span class="seg-drag" title="Drag untuk reorder">⠿</span>
+        <span class="seg-num">#${i+1}</span>
+        <span style="font-size:.72rem;font-weight:600;color:var(--text2);flex:1">${cfg.segLabel(i+1)}</span>
+        <button class="btn btn-del" style="padding:2px 7px;font-size:.71rem" onclick="deleteSeg(${i})" title="Hapus segmen ini">Hapus</button>
+      </div>
+      <div class="seg-item-body">
+        <div class="field">
+          <label>Narasi</label>
+          <textarea rows="2" placeholder="${cfg.segPh}" oninput="segChange(${i},'narasi',this.value)">${seg.narasi||''}</textarea>
+        </div>
+        ${showPopup?`<div class="field">
+          <label>${cfg.popupLabel} <span class="hint">(${cfg.popupPh})</span></label>
+          <input type="text" placeholder="${cfg.popupPh}" value="${(seg.popup||'').replace(/"/g,'&quot;')}" oninput="segChange(${i},'popup',this.value)">
+        </div>`:''}
+      </div>`;
+    list.appendChild(div);
+  });
+  document.getElementById('seg-count').textContent = segments.length;
+  initDrag();
+}
+
+function segChange(i,key,val){
+  if(segments[i]) segments[i][key]=val;
+  onInput();
+}
+function addSeg(){
+  segments.push({narasi:'',popup:''});
+  renderSegs(); onInput();
+}
+function removeSeg(){
+  if(segments.length<=1){ toast('Minimal 1 segmen'); return; }
+  segments.pop(); renderSegs(); onInput();
+}
+function deleteSeg(i){
+  if(segments.length<=1){ toast('Minimal 1 segmen'); return; }
+  segments.splice(i,1); renderSegs(); onInput();
+}
+
+/* ═══ DRAG REORDER ═══ */
+function initDrag(){
+  const list = document.getElementById('seg-list');
+  let drag=null,dragIdx=-1,over=null;
+  list.querySelectorAll('.seg-drag').forEach(handle=>{
+    handle.addEventListener('mousedown',e=>{
+      drag = handle.closest('.seg-item');
+      dragIdx = parseInt(drag.dataset.idx);
+      drag.style.opacity='.5';
+      e.preventDefault();
+    });
+  });
+  document.addEventListener('mousemove',e=>{
+    if(!drag) return;
+    const el = document.elementFromPoint(e.clientX,e.clientY);
+    if(el){
+      over = el.closest('.seg-item');
+      if(over&&over!==drag){
+        const overIdx=parseInt(over.dataset.idx);
+        const tmp=segments[dragIdx]; segments[dragIdx]=segments[overIdx]; segments[overIdx]=tmp;
+        dragIdx=overIdx;
+        renderSegs(); drag=list.children[dragIdx]; if(drag)drag.style.opacity='.5';
+      }
+    }
+  });
+  document.addEventListener('mouseup',()=>{ if(drag){drag.style.opacity='1'; drag=null;} onInput(); });
+}
+
+/* ═══ TIMING CALCULATOR ═══ */
+function calcTimings(){
+  const hook   = v('f-hook');
+  const masalah= v('f-masalah');
+  const kesimpulan = v('f-kesimpulan');
+  const cta    = v('f-cta');
+  const MIN_HOOK=3, MIN_MASALAH=5, MIN_KES=8, MIN_CTA=6;
+
+  let cur = 0;
+  const times=[];
+
+  // hook: 0 to max(estSec,3)
+  const hookDur = Math.max(MIN_HOOK, estSec(hook));
+  times.push({start:0, end:hookDur, dur:hookDur});
+  cur = hookDur;
+
+  // masalah
+  const masalahDur = Math.max(MIN_MASALAH, estSec(masalah));
+  times.push({start:cur, end:cur+masalahDur, dur:masalahDur});
+  cur += masalahDur;
+
+  // dynamic segs
+  const segTimes = segments.map(seg=>{
+    const d = Math.max(4, estSec(seg.narasi));
+    const t = {start:cur, end:cur+d, dur:d};
+    cur += d;
+    return t;
+  });
+
+  // kesimpulan
+  const kesDur = Math.max(MIN_KES, estSec(kesimpulan));
+  const kesTime = {start:cur, end:cur+kesDur, dur:kesDur};
+  cur += kesDur;
+
+  // cta
+  const ctaDur = Math.max(MIN_CTA, estSec(cta));
+  const ctaTime = {start:cur, end:cur+ctaDur, dur:ctaDur};
+  cur += ctaDur;
+
+  return {hook:times[0], masalah:times[1], segs:segTimes, kesimpulan:kesTime, cta:ctaTime, total:cur};
+}
+
+/* ═══ PREVIEW ═══ */
+function buildPreview(){
+  const [judul,topik,hook,masalah,kesimpulan,cta] = ['f-judul','f-topik','f-hook','f-masalah','f-kesimpulan','f-cta'].map(v);
+  const any = [judul,topik,hook,masalah,kesimpulan,cta,...segments.map(s=>s.narasi)].some(x=>x.length>0);
+  const out = document.getElementById('preview-out');
+  if(!any){ out.innerHTML='<div class="prev-empty">Mulai isi form kiri untuk melihat<br>preview naskah secara realtime.</div>'; return; }
+
+  const T = calcTimings();
+  const cfg = VTYPE[vtype];
+
+  function fmt(s,e){ return `${s}s – ${e}s`; }
+  function pScene(timecode,typeClass,typeLabel,narasi,popup,durNote,idx){
+    const popupH = popup?`<div class="p-popup"><div class="p-popup-lbl">${cfg.popupLabel||'Popup'}</div>${esc(popup)}</div>`:'';
+    return `<div class="p-scene">
+      <div class="p-scene-head">
+        <span class="p-timecode">${timecode}</span>
+        <span class="p-type ${typeClass}">${typeLabel}</span>
+        ${idx!=null?`<span class="p-idx">#${idx}</span>`:''}
+        <span class="p-dur-note" style="margin-left:auto">${durNote}</span>
+      </div>
+      <div class="p-scene-body">
+        <div class="p-narasi${narasi?'':' empty'}">${narasi?esc(narasi):'Belum diisi...'}</div>
+        ${popupH}
+      </div>
+    </div>`;
+  }
+
+  const totalWords = wc([hook,masalah,...segments.map(s=>s.narasi),kesimpulan,cta].join(' '));
+
+  let html = `<div class="script-out">`;
+  if(judul) html+=`<div class="script-title">${esc(judul)}</div>`;
+  html+=`<div class="script-sub">
+    ${topik?`<span>Topik: <strong>${esc(topik)}</strong></span>`:''}
+    <span>Tipe: <strong>${{point:'Point per Point',story:'Storytelling',alur:'Alur Bertahap'}[vtype]}</strong></span>
+    <span>Estimasi: <strong>${T.total} dtk</strong></span>
+    <span><strong>${totalWords}</strong> kata</span>
+    <span><strong>${segments.length + 4}</strong> segmen</span>
+  </div>`;
+
+  html += pScene(fmt(T.hook.start,T.hook.end),'ct-hook','Hook',hook,'',`${T.hook.dur}s`,null);
+  html += pScene(fmt(T.masalah.start,T.masalah.end),'ct-masalah',cfg.masalahTitle,masalah,'',`${T.masalah.dur}s`,null);
+
+  segments.forEach((seg,i)=>{
+    const t = T.segs[i];
+    const typeClass = {point:'ct-poin',story:'ct-narasi',alur:'ct-alur'}[vtype];
+    html += pScene(fmt(t.start,t.end),typeClass,cfg.segTypeLabel(i+1),seg.narasi,seg.popup,`${t.dur}s`,i+1);
+  });
+
+  html += pScene(fmt(T.kesimpulan.start,T.kesimpulan.end),'ct-kesimpulan',cfg.kesimpulanTitle,kesimpulan,'',`${T.kesimpulan.dur}s`,null);
+  html += pScene(fmt(T.cta.start,T.cta.end),'ct-cta','Call to Action',cta,'',`${T.cta.dur}s`,null);
+  html += '</div>';
+  out.innerHTML = html;
+}
+
+/* ═══ STATS ═══ */
+function updateStats(){
+  const allText = [v('f-hook'),v('f-masalah'),...segments.map(s=>s.narasi),v('f-kesimpulan'),v('f-cta')].join(' ');
+  const words = wc(allText);
+  const T = calcTimings();
+  document.getElementById('st-words').textContent = words;
+  document.getElementById('st-dur').textContent = T.total;
+  document.getElementById('st-segs').textContent = segments.length+4;
+  const badge = document.getElementById('st-badge');
+  if(!words){ badge.innerHTML=''; return; }
+  if(T.total<30) badge.innerHTML='<span class="badge badge-err">Terlalu Pendek</span>';
+  else if(T.total<=90) badge.innerHTML='<span class="badge badge-ok">Durasi Ideal</span>';
+  else badge.innerHTML='<span class="badge badge-warn">Pertimbangkan Diperpendek</span>';
+}
+
+/* ═══ PLAIN TEXT ═══ */
+function buildPlain(){
+  const [judul,topik,hook,masalah,kesimpulan,cta] = ['f-judul','f-topik','f-hook','f-masalah','f-kesimpulan','f-cta'].map(v);
+  const T = calcTimings();
+  const cfg = VTYPE[vtype];
   const lines=[];
   if(judul) lines.push(judul.toUpperCase(),'');
   if(topik) lines.push(`Topik: ${topik}`,'');
-  lines.push(`[0-3 DETIK] HOOK\n${hook||'(kosong)'}`,''
-    ,`[3-8 DETIK] MASALAH/KONTEKS\n${masalah||'(kosong)'}`,''
-    ,`[8-18 DETIK] POIN 1\nNarasi: ${poin1||'(kosong)'}\nPopup: ${popup1||'(kosong)'}`,''
-    ,`[18-28 DETIK] POIN 2\nNarasi: ${poin2||'(kosong)'}\nPopup: ${popup2||'(kosong)'}`,''
-    ,`[28-38 DETIK] POIN 3\nNarasi: ${poin3||'(kosong)'}\nPopup: ${popup3||'(kosong)'}`,''
-    ,`[38-50 DETIK] KESIMPULAN\n${kesimpulan||'(kosong)'}`,''
-    ,`[50-60 DETIK] CTA\n${cta||'(kosong)'}`);
+  lines.push(`Tipe Video: ${{point:'Point per Point',story:'Storytelling',alur:'Alur Bertahap'}[vtype]}`,'');
+  lines.push(`[${T.hook.start}s – ${T.hook.end}s | ${T.hook.dur}s] HOOK\n${hook||'(kosong)'}`, '');
+  lines.push(`[${T.masalah.start}s – ${T.masalah.end}s | ${T.masalah.dur}s] ${cfg.masalahTitle.toUpperCase()}\n${masalah||'(kosong)'}`, '');
+  segments.forEach((seg,i)=>{
+    const t = T.segs[i];
+    lines.push(`[${t.start}s – ${t.end}s | ${t.dur}s] ${cfg.segLabel(i+1).toUpperCase()}\nNarasi: ${seg.narasi||'(kosong)'}\n${seg.popup?`Popup: ${seg.popup}`:''}`.trim(), '');
+  });
+  lines.push(`[${T.kesimpulan.start}s – ${T.kesimpulan.end}s | ${T.kesimpulan.dur}s] ${cfg.kesimpulanTitle.toUpperCase()}\n${kesimpulan||'(kosong)'}`, '');
+  lines.push(`[${T.cta.start}s – ${T.cta.end}s | ${T.cta.dur}s] CALL TO ACTION\n${cta||'(kosong)'}`);
   return lines.join('\n');
 }
-function buildMarkdown() {
-  const [judul,topik,hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta]=FIELDS.map(f=>val(f));
+function buildMD(){
+  const [judul,topik,hook,masalah,kesimpulan,cta] = ['f-judul','f-topik','f-hook','f-masalah','f-kesimpulan','f-cta'].map(v);
+  const T = calcTimings(); const cfg = VTYPE[vtype];
   const md=[];
   if(judul) md.push(`# ${judul}\n`);
   if(topik) md.push(`**Topik:** ${topik}\n`);
-  md.push(`---\n`,`## [0–3 detik] Hook\n${hook||'*kosong*'}\n`,`## [3–8 detik] Masalah / Konteks\n${masalah||'*kosong*'}\n`,`## [8–18 detik] Poin 1\n**Narasi:** ${poin1||'*kosong*'}\n\n**Popup:** \`${popup1||'kosong'}\`\n`,`## [18–28 detik] Poin 2\n**Narasi:** ${poin2||'*kosong*'}\n\n**Popup:** \`${popup2||'kosong'}\`\n`,`## [28–38 detik] Poin 3\n**Narasi:** ${poin3||'*kosong*'}\n\n**Popup:** \`${popup3||'kosong'}\`\n`,`## [38–50 detik] Kesimpulan\n${kesimpulan||'*kosong*'}\n`,`## [50–60 detik] CTA\n${cta||'*kosong*'}\n`);
+  md.push(`**Tipe:** ${{point:'Point per Point',story:'Storytelling',alur:'Alur Bertahap'}[vtype]} | **Estimasi:** ${T.total}s\n\n---\n`);
+  md.push(`## [${T.hook.start}s–${T.hook.end}s] Hook\n${hook||'*kosong*'}\n`);
+  md.push(`## [${T.masalah.start}s–${T.masalah.end}s] ${cfg.masalahTitle}\n${masalah||'*kosong*'}\n`);
+  segments.forEach((seg,i)=>{
+    const t=T.segs[i];
+    md.push(`## [${t.start}s–${t.end}s] ${cfg.segLabel(i+1)}\n**Narasi:** ${seg.narasi||'*kosong*'}${seg.popup?`\n\n**${cfg.popupLabel}:** \`${seg.popup}\``:''}  \n`);
+  });
+  md.push(`## [${T.kesimpulan.start}s–${T.kesimpulan.end}s] ${cfg.kesimpulanTitle}\n${kesimpulan||'*kosong*'}\n`);
+  md.push(`## [${T.cta.start}s–${T.cta.end}s] Call to Action\n${cta||'*kosong*'}\n`);
   return md.join('\n');
 }
 
-// ─── Export helpers ───
-function downloadFile(name, content, mime) {
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type:mime})); a.download=name; a.click(); URL.revokeObjectURL(a.href);
+/* ═══ EXPORT ═══ */
+function dl(name,content,mime){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download=name; a.click(); URL.revokeObjectURL(a.href);
 }
-function exportTXT(){ const fn=(val('f-judul')||'naskah').replace(/[^a-zA-Z0-9_\- ]/g,'').trim()||'naskah'; downloadFile(`${fn}.txt`,buildPlainText(),'text/plain;charset=utf-8'); toast('File TXT diunduh'); }
-function exportMD(){ const fn=(val('f-judul')||'naskah').replace(/[^a-zA-Z0-9_\- ]/g,'').trim()||'naskah'; downloadFile(`${fn}.md`,buildMarkdown(),'text/markdown;charset=utf-8'); toast('File Markdown diunduh'); }
-function copyScript(){ navigator.clipboard.writeText(buildPlainText()).then(()=>toast('Naskah disalin')); }
+function slug(){ return (v('f-judul')||'naskah').replace(/[^a-zA-Z0-9\- ]/g,'').trim().replace(/\s+/g,'-')||'naskah'; }
+function exportTXT(){ dl(`${slug()}.txt`,buildPlain(),'text/plain;charset=utf-8'); toast('TXT diunduh'); }
+function exportMD(){ dl(`${slug()}.md`,buildMD(),'text/markdown;charset=utf-8'); toast('Markdown diunduh'); }
+function copyScript(){ navigator.clipboard.writeText(buildPlain()).then(()=>toast('Naskah disalin')); }
 
-// ─── PDF Export ───
-function exportPDF() {
-  const [judul,topik,hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta] = FIELDS.map(f=>val(f));
-  const any = [judul,topik,hook,masalah,poin1,poin2,poin3,kesimpulan,cta].some(v=>v.length>0);
-  if (!any) { toast('Isi naskah terlebih dahulu'); return; }
+/* ═══ PDF EXPORT ═══ */
+function exportPDF(){
+  const [judul,topik,hook,masalah,kesimpulan,cta] = ['f-judul','f-topik','f-hook','f-masalah','f-kesimpulan','f-cta'].map(v);
+  const any=[judul,topik,hook,masalah,...segments.map(s=>s.narasi),kesimpulan,cta].some(x=>x.length>0);
+  if(!any){ toast('Isi naskah terlebih dahulu'); return; }
 
-  const now = new Date();
-  const dateStr = now.toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+  const T = calcTimings();
+  const cfg = VTYPE[vtype];
+  const tema = document.getElementById('sel-tema').value;
+  const vtypeName = {point:'Point per Point',story:'Storytelling',alur:'Alur Bertahap'}[vtype];
+  const allText = [hook,masalah,...segments.map(s=>s.narasi),kesimpulan,cta].join(' ');
+  const words = wc(allText);
+  const dateStr = new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+  const durStatus = T.total<30?'Terlalu Pendek':T.total<=90?'Ideal':'Pertimbangkan Diperpendek';
+  const durColor  = T.total<30?'#b91c1c':T.total<=90?'#1d6b3a':'#92400e';
 
-  function pdfEsc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
-
-  function block(timecode, label, colorHex, bgHex, narasi, popup) {
-    const popupSection = popup ? `
-      <div class="popup-block">
-        <div class="popup-label">POPUP LAYAR</div>
-        <div class="popup-text">${pdfEsc(popup)}</div>
-      </div>` : '';
-    return `
-      <div class="scene">
-        <div class="scene-head" style="background:${bgHex}">
-          <span class="timecode">${timecode}</span>
-          <span class="scene-label" style="color:${colorHex}">${label}</span>
-        </div>
-        <div class="scene-body">
-          <div class="narasi">${narasi ? pdfEsc(narasi) : '<em style="color:#aaa">Belum diisi</em>'}</div>
-          ${popupSection}
-        </div>
-      </div>`;
+  function pe(s){ return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+  function pdfScene(start,end,colorHex,bgHex,typeLabel,narasi,popup,idx){
+    const popupH = popup ? `<div class="popup-wrap"><div class="popup-lbl">${pe(cfg.popupLabel||'Popup')}</div><div class="popup-val">${pe(popup)}</div></div>` : '';
+    const idxH = idx!=null ? `<span class="s-idx">#${idx}</span>` : '';
+    return `<div class="s-block">
+      <div class="s-head" style="background:${bgHex}">
+        <span class="s-time">${start}s – ${end}s</span>
+        <span class="s-type" style="color:${colorHex}">${typeLabel}</span>
+        ${idxH}
+        <span class="s-dur">${end-start}s</span>
+      </div>
+      <div class="s-body">
+        <div class="s-narasi">${narasi?pe(narasi):'<em style="color:#aaa">Belum diisi</em>'}</div>
+        ${popupH}
+      </div>
+    </div>`;
   }
 
-  const html = `<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<title>${pdfEsc(judul)||'Naskah Video'}</title>
+  const COLORS = {
+    point: {hex:'#155e2a',bg:'#ecfdf5'},
+    story: {hex:'#5a3e00',bg:'#fffde7'},
+    alur:  {hex:'#0e5a6a',bg:'#e0f7fa'},
+  };
+  const segColor = COLORS[vtype];
+
+  const temaNama = {hardware:'Teknologi — Hardware',software:'Teknologi — Software',meme:'Meme & Hiburan',viral:'Berita Viral',ai:'AI & Fakta Mengejutkan'}[tema]||'-';
+
+  let segsHtml = '';
+  segments.forEach((seg,i)=>{
+    const t = T.segs[i];
+    segsHtml += pdfScene(t.start,t.end,segColor.hex,segColor.bg,cfg.segTypeLabel(i+1),seg.narasi,seg.popup,i+1);
+  });
+
+  const html=`<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<title>${pe(judul)||'Naskah Video'}</title>
 <style>
-  @page {
-    size: A4;
-    margin: 20mm 18mm 24mm 18mm;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-    font-size: 10.5pt;
-    color: #1a1916;
-    line-height: 1.65;
-    background: #fff;
-  }
+@page{size:A4;margin:18mm 16mm 22mm 16mm}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif;font-size:10pt;color:#1a1916;line-height:1.65;background:#fff}
 
-  /* ── Cover / header ── */
-  .doc-header {
-    border-bottom: 2.5px solid #1a1916;
-    padding-bottom: 14px;
-    margin-bottom: 22px;
-  }
-  .brand {
-    font-size: 7.5pt;
-    font-weight: 700;
-    letter-spacing: .18em;
-    text-transform: uppercase;
-    color: #9a968f;
-    margin-bottom: 8px;
-  }
-  .doc-title {
-    font-size: 22pt;
-    font-weight: 800;
-    letter-spacing: -.03em;
-    line-height: 1.15;
-    color: #1a1916;
-    margin-bottom: 6px;
-  }
-  .doc-meta {
-    display: flex;
-    gap: 20px;
-    font-size: 8.5pt;
-    color: #9a968f;
-    margin-top: 8px;
-    flex-wrap: wrap;
-  }
-  .doc-meta span { display: flex; align-items: center; gap: 5px; }
-  .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: #ccc; display: inline-block; }
+.doc-hdr{border-bottom:2.5px solid #1a1916;padding-bottom:12px;margin-bottom:18px}
+.brand{font-size:7pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9a968f;margin-bottom:6px}
+.doc-title{font-size:20pt;font-weight:800;letter-spacing:-.025em;line-height:1.15;margin-bottom:5px}
+.doc-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:8pt;color:#9a968f;margin-top:6px}
+.doc-meta strong{color:#5a5750}
+.dot{width:3px;height:3px;background:#ccc;border-radius:50%;display:inline-block;margin-top:5px}
 
-  /* ── Stats summary ── */
-  .summary-row {
-    display: flex;
-    gap: 0;
-    border: 1px solid #e2e0dc;
-    border-radius: 8px;
-    overflow: hidden;
-    margin-bottom: 22px;
-    page-break-inside: avoid;
-  }
-  .summary-cell {
-    flex: 1;
-    padding: 10px 14px;
-    border-right: 1px solid #e2e0dc;
-    text-align: center;
-  }
-  .summary-cell:last-child { border-right: none; }
-  .summary-val {
-    font-size: 16pt;
-    font-weight: 800;
-    color: #1a1916;
-    line-height: 1;
-    display: block;
-  }
-  .summary-key {
-    font-size: 7pt;
-    color: #9a968f;
-    text-transform: uppercase;
-    letter-spacing: .1em;
-    margin-top: 3px;
-    display: block;
-  }
+.sum-row{display:flex;border:1px solid #e2e0dc;border-radius:7px;overflow:hidden;margin-bottom:18px;page-break-inside:avoid}
+.sum-cell{flex:1;padding:9px 12px;border-right:1px solid #e2e0dc;text-align:center}
+.sum-cell:last-child{border-right:none}
+.sum-val{font-size:14pt;font-weight:800;display:block;line-height:1.1}
+.sum-key{font-size:6.5pt;color:#9a968f;text-transform:uppercase;letter-spacing:.09em;display:block;margin-top:2px}
 
-  /* ── Scene blocks ── */
-  .scenes { display: flex; flex-direction: column; gap: 12px; }
-  .scene {
-    border: 1px solid #e2e0dc;
-    border-radius: 8px;
-    overflow: hidden;
-    page-break-inside: avoid;
-  }
-  .scene-head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 12px;
-    border-bottom: 1px solid #e2e0dc;
-  }
-  .timecode {
-    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-    font-size: 7.5pt;
-    font-weight: 700;
-    background: #1a1916;
-    color: #fff;
-    padding: 2px 7px;
-    border-radius: 4px;
-    letter-spacing: .04em;
-    white-space: nowrap;
-  }
-  .scene-label {
-    font-size: 7pt;
-    font-weight: 800;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-  }
-  .scene-body { padding: 10px 14px 12px; }
-  .narasi {
-    font-size: 10.5pt;
-    color: #1a1916;
-    line-height: 1.65;
-  }
-  .popup-block {
-    margin-top: 9px;
-    border-top: 1px dashed #e2e0dc;
-    padding-top: 9px;
-  }
-  .popup-label {
-    font-size: 6.5pt;
-    font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: #9a968f;
-    margin-bottom: 4px;
-  }
-  .popup-text {
-    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
-    font-size: 9pt;
-    color: #5a5750;
-    background: #f8f7f5;
-    border: 1px solid #e2e0dc;
-    border-radius: 5px;
-    padding: 6px 10px;
-    display: inline-block;
-    min-width: 120px;
-  }
+.sec-lbl{font-size:6.5pt;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#9a968f;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2e0dc}
 
-  /* ── Section divider ── */
-  .section-divider {
-    font-size: 7pt;
-    font-weight: 700;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: #9a968f;
-    margin: 20px 0 10px;
-    padding-bottom: 5px;
-    border-bottom: 1px solid #e2e0dc;
-  }
+.s-block{border:1px solid #e2e0dc;border-radius:7px;overflow:hidden;margin-bottom:9px;page-break-inside:avoid}
+.s-head{display:flex;align-items:center;gap:8px;padding:6px 11px;border-bottom:1px solid #e2e0dc}
+.s-time{font-family:'SF Mono','Consolas',monospace;font-size:7pt;font-weight:700;background:#1a1916;color:#fff;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.s-type{font-size:6.5pt;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.s-idx{font-family:'SF Mono','Consolas',monospace;font-size:6.5pt;color:#9a968f}
+.s-dur{margin-left:auto;font-size:6.5pt;color:#9a968f;font-family:'SF Mono','Consolas',monospace}
+.s-body{padding:9px 12px}
+.s-narasi{font-size:10pt;color:#1a1916;line-height:1.65}
+.popup-wrap{margin-top:7px;border-top:1px dashed #e2e0dc;padding-top:7px}
+.popup-lbl{font-size:6pt;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#9a968f;margin-bottom:3px}
+.popup-val{font-family:'SF Mono','Consolas',monospace;font-size:8.5pt;color:#5a5750;background:#f8f7f5;border:1px solid #e2e0dc;border-radius:4px;padding:4px 8px;display:inline-block}
 
-  /* ── Footer ── */
-  .doc-footer {
-    margin-top: 28px;
-    padding-top: 12px;
-    border-top: 1px solid #e2e0dc;
-    display: flex;
-    justify-content: space-between;
-    font-size: 7.5pt;
-    color: #9a968f;
-  }
+.doc-ftr{margin-top:24px;padding-top:10px;border-top:1px solid #e2e0dc;display:flex;justify-content:space-between;font-size:7pt;color:#9a968f}
 
-  @media print {
-    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .no-print { display: none !important; }
-    .scene { page-break-inside: avoid; }
-    .summary-row { page-break-inside: avoid; }
-  }
-</style>
-</head>
-<body>
+.no-print{position:fixed;top:14px;right:14px;display:flex;gap:7px;z-index:999}
+.no-print button{padding:8px 16px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.no-print .p-btn{background:#1a1916;color:#fff}
+.no-print .c-btn{background:#f0efec;color:#5a5750;border:1px solid #e2e0dc}
 
-<!-- Print button (only visible on screen before printing) -->
-<div class="no-print" style="position:fixed;top:16px;right:16px;z-index:999;display:flex;gap:8px">
-  <button onclick="window.print()" style="padding:9px 18px;background:#1a1916;color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
-    Simpan sebagai PDF
-  </button>
-  <button onclick="window.close()" style="padding:9px 14px;background:#f0efec;color:#5a5750;border:1px solid #e2e0dc;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit">
-    Tutup
-  </button>
+@media print{
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .no-print{display:none!important}
+  .s-block{page-break-inside:avoid}
+}
+</style></head><body>
+
+<div class="no-print">
+  <button class="p-btn" onclick="window.print()">Simpan sebagai PDF</button>
+  <button class="c-btn" onclick="window.close()">Tutup</button>
 </div>
 
-<!-- ── Document header ── -->
-<div class="doc-header">
-  <div class="brand">ShortScript &nbsp;&#8212;&nbsp; Naskah Video Pendek</div>
-  <div class="doc-title">${pdfEsc(judul)||'Naskah Video'}</div>
+<div class="doc-hdr">
+  <div class="brand">ShortScript &mdash; Naskah Video Pendek</div>
+  <div class="doc-title">${pe(judul)||'Naskah Video'}</div>
   <div class="doc-meta">
-    ${topik?`<span>Topik: <strong style="color:#5a5750">${pdfEsc(topik)}</strong></span><span class="meta-dot"></span>`:''}
+    ${topik?`<span>Topik: <strong>${pe(topik)}</strong></span><span class="dot"></span>`:''}
+    ${tema?`<span>Tema: <strong>${temaNama}</strong></span><span class="dot"></span>`:''}
+    <span>Tipe: <strong>${vtypeName}</strong></span>
+    <span class="dot"></span>
     <span>Tanggal: ${dateStr}</span>
-    <span class="meta-dot"></span>
-    <span>Format: Hook &rarr; Poin &rarr; CTA</span>
-    <span class="meta-dot"></span>
-    <span>Durasi target: 45–60 detik</span>
+    <span class="dot"></span>
+    <span>${segments.length+4} segmen</span>
   </div>
 </div>
 
-<!-- ── Summary stats ── -->
-${(()=>{
-  const allText = [hook,masalah,poin1,popup1,poin2,popup2,poin3,popup3,kesimpulan,cta].join(' ');
-  const wc = allText.trim() ? allText.trim().split(/\s+/).length : 0;
-  const dur = Math.round(wc/2.5);
-  const status = dur < 30 ? 'Terlalu Pendek' : dur <= 65 ? 'Ideal' : 'Terlalu Panjang';
-  const statusColor = dur < 30 ? '#b91c1c' : dur <= 65 ? '#1d6b3a' : '#92400e';
-  return `<div class="summary-row">
-    <div class="summary-cell"><span class="summary-val">7</span><span class="summary-key">Segmen</span></div>
-    <div class="summary-cell"><span class="summary-val">${wc}</span><span class="summary-key">Kata</span></div>
-    <div class="summary-cell"><span class="summary-val">${dur}s</span><span class="summary-key">Est. Durasi</span></div>
-    <div class="summary-cell"><span class="summary-val" style="color:${statusColor};font-size:11pt">${status}</span><span class="summary-key">Status</span></div>
-  </div>`;
-})()}
-
-<!-- ── Scenes ── -->
-<div class="section-divider">Naskah Video</div>
-<div class="scenes">
-  ${block('0 – 3 detik',  'Hook',       '#0f4c81', '#e8f0fb', hook,   '')}
-  ${block('3 – 8 detik',  'Masalah',    '#6b21a8', '#f5f3ff', masalah,'')}
-  ${block('8 – 18 detik', 'Poin 1',     '#155e2a', '#ecfdf5', poin1,  popup1)}
-  ${block('18 – 28 detik','Poin 2',     '#155e2a', '#ecfdf5', poin2,  popup2)}
-  ${block('28 – 38 detik','Poin 3',     '#155e2a', '#ecfdf5', poin3,  popup3)}
-  ${block('38 – 50 detik','Kesimpulan', '#7c2d12', '#fff7ed', kesimpulan,'')}
-  ${block('50 – 60 detik','CTA',        '#1e3a5f', '#eff6ff', cta,    '')}
+<div class="sum-row">
+  <div class="sum-cell"><span class="sum-val">${segments.length+4}</span><span class="sum-key">Segmen</span></div>
+  <div class="sum-cell"><span class="sum-val">${words}</span><span class="sum-key">Kata</span></div>
+  <div class="sum-cell"><span class="sum-val">${T.total}s</span><span class="sum-key">Est. Durasi</span></div>
+  <div class="sum-cell"><span class="sum-val" style="color:${durColor};font-size:10pt">${durStatus}</span><span class="sum-key">Status</span></div>
 </div>
 
-<!-- ── Footer ── -->
-<div class="doc-footer">
-  <span>Dibuat dengan ShortScript &mdash; shortscript.pages.dev</span>
-  <span>Dicetak pada ${dateStr}</span>
+<div class="sec-lbl">Naskah Video — ${vtypeName}</div>
+
+${pdfScene(T.hook.start,T.hook.end,'#0f4c81','#e8f0fb','Hook',hook,'',null)}
+${pdfScene(T.masalah.start,T.masalah.end,'#6b21a8','#f5f3ff',cfg.masalahTitle,masalah,'',null)}
+${segsHtml}
+${pdfScene(T.kesimpulan.start,T.kesimpulan.end,'#7c2d12','#fff7ed',cfg.kesimpulanTitle,kesimpulan,'',null)}
+${pdfScene(T.cta.start,T.cta.end,'#1e3a5f','#eff6ff','Call to Action',cta,'',null)}
+
+<div class="doc-ftr">
+  <span>Dibuat dengan ShortScript</span>
+  <span>${dateStr}</span>
 </div>
 
-</body>
-</html>`;
+</body></html>`;
 
-  const win = window.open('', '_blank', 'width=900,height=700');
-  if (!win) { toast('Izinkan popup di browser untuk ekspor PDF'); return; }
-  win.document.write(html);
-  win.document.close();
-  win.focus();
+  const win=window.open('','_blank','width=960,height=720');
+  if(!win){ toast('Izinkan popup browser untuk ekspor PDF'); return; }
+  win.document.write(html); win.document.close(); win.focus();
   toast('Halaman PDF siap — klik "Simpan sebagai PDF"');
 }
 
-// ─── AI Prompt ───
-function toggleAIPrompt() {
-  const box=document.getElementById('ai-prompt-box');
-  const vis=box.classList.contains('visible');
-  if(!vis){generateAIPrompt();box.classList.add('visible');document.getElementById('ai-btn').textContent='Tutup AI Prompt';}
-  else{box.classList.remove('visible');document.getElementById('ai-btn').textContent='Generate AI Prompt';}
+/* ═══ AI PROMPT ═══ */
+function toggleAI(){
+  const box=document.getElementById('ai-box');
+  const on=box.classList.contains('on');
+  if(!on){ genAI(); box.classList.add('on'); document.getElementById('ai-btn').textContent='Tutup AI Prompt'; }
+  else { box.classList.remove('on'); document.getElementById('ai-btn').textContent='Generate AI Prompt'; }
 }
-function generateAIPrompt() {
-  const topik=val('f-topik')||'[Isi topik di form]', judul=val('f-judul')||'[Isi judul di form]';
-  document.getElementById('ai-prompt-text').textContent=`Buatkan naskah video short 45–60 detik menggunakan format berikut:
-Hook → Masalah → Poin 1 → Poin 2 → Poin 3 → Kesimpulan → CTA
+function genAI(){
+  const topik=v('f-topik')||'[Isi topik]';
+  const judul=v('f-judul')||'[Isi judul]';
+  const vtypeName={point:'Point per Point',story:'Storytelling',alur:'Alur Bertahap'}[vtype];
+  const segCount = segments.length;
+  document.getElementById('ai-text').textContent=
+`Buatkan naskah video short ${Math.round(calcTimings().total * 0.9)}–${calcTimings().total + 10} detik.
 
+Tipe video: ${vtypeName}
 Judul referensi: ${judul}
 Topik: ${topik}
-Target Audiens: Pengguna yang tertarik dengan topik ${topik}
-Gaya: Ringkas, jelas, tanpa emoji, cocok untuk TikTok, Instagram Reels, dan YouTube Shorts.
+Jumlah segmen utama: ${segCount}
+Target audiens: Pengguna yang tertarik dengan topik ${topik}
+
+Gaya penulisan:
+- Ringkas dan langsung ke inti
+- Tanpa emoji
+- Bahasa natural, tidak kaku
+- Cocok untuk TikTok, Instagram Reels, YouTube Shorts
 
 Format output yang diinginkan:
-- Judul
-- Hook (0–3 detik): kalimat pembuka yang langsung menarik perhatian
-- Masalah/Konteks (3–8 detik): bangun relevansi dengan penonton
-- Poin 1 dengan narasi lengkap dan teks popup singkat
-- Poin 2 dengan narasi lengkap dan teks popup singkat
-- Poin 3 dengan narasi lengkap dan teks popup singkat
-- Kesimpulan (38–50 detik): rangkum inti pesan
-- CTA (50–60 detik): ajakan tindakan yang spesifik
+1. Judul
+2. Hook (3 detik pertama)
+3. Latar / Konteks / Masalah
+${Array.from({length:segCount},(_,i)=>`${i+4}. ${VTYPE[vtype].segLabel(i+1)} (narasi + popup singkat)`).join('\n')}
+${segCount+4}. ${VTYPE[vtype].kesimpulanTitle}
+${segCount+5}. Call to Action
 
-Catatan tambahan:
-- Tidak menggunakan emoji
-- Satu video membahas satu ide utama
-- Setiap adegan menggunakan kalimat pendek dan mudah dipahami
-- Popup berupa teks singkat 3–6 kata yang memperkuat pesan narasi`;
+Catatan:
+- Setiap segmen sertakan estimasi durasi berdasarkan jumlah kata
+- Popup berupa teks 3–6 kata yang memperkuat narasi
+- Hindari kalimat panjang yang sulit dibaca saat ditayangkan`;
 }
-function copyAIPrompt(){ navigator.clipboard.writeText(document.getElementById('ai-prompt-text').textContent).then(()=>toast('Prompt AI disalin')); }
+function copyAI(){ navigator.clipboard.writeText(document.getElementById('ai-text').textContent).then(()=>toast('Prompt AI disalin')); }
 
-// ─── Toast ───
-let toastTimer;
-function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2400); }
+/* ═══ LOCALSTORAGE ═══ */
+function saveState(){
+  const data={
+    vtype,
+    judul:v('f-judul'),topik:v('f-topik'),
+    hook:v('f-hook'),masalah:v('f-masalah'),
+    kesimpulan:v('f-kesimpulan'),cta:v('f-cta'),
+    segments,
+    tema:document.getElementById('sel-tema').value
+  };
+  localStorage.setItem('ss3-data',JSON.stringify(data));
+  const sl=document.getElementById('saved-lbl');
+  sl.style.display='inline'; clearTimeout(sl._t);
+  sl._t=setTimeout(()=>sl.style.display='none',1400);
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem('ss3-data'); if(!raw)return;
+    const d=JSON.parse(raw);
+    if(d.vtype){ vtype=d.vtype; document.querySelectorAll('.vtype-btn').forEach(b=>b.classList.toggle('sel',b.dataset.vtype===vtype)); }
+    if(d.judul) sv('f-judul',d.judul);
+    if(d.topik) sv('f-topik',d.topik);
+    if(d.hook) sv('f-hook',d.hook);
+    if(d.masalah) sv('f-masalah',d.masalah);
+    if(d.kesimpulan) sv('f-kesimpulan',d.kesimpulan);
+    if(d.cta) sv('f-cta',d.cta);
+    if(d.segments&&Array.isArray(d.segments)) segments=d.segments;
+    if(d.tema){ document.getElementById('sel-tema').value=d.tema; onTema(); }
+    updateVtypeGuide(); updateLabels();
+  }catch(e){}
+}
 
-// ─── Main handler ───
-function onInput(){ updateStats(); buildPreview(); saveData(); if(document.getElementById('ai-prompt-box').classList.contains('visible')) generateAIPrompt(); }
+/* ═══ RESET ═══ */
+function resetAll(){
+  if(!confirm('Reset semua isian dan segmen?'))return;
+  ['f-judul','f-topik','f-hook','f-masalah','f-kesimpulan','f-cta'].forEach(id=>sv(id,''));
+  document.getElementById('sel-tema').value='';
+  document.getElementById('guide-box').classList.remove('on');
+  segments=[{narasi:'',popup:''},{narasi:'',popup:''},{narasi:'',popup:''}];
+  vtype='point';
+  document.querySelectorAll('.vtype-btn').forEach(b=>b.classList.toggle('sel',b.dataset.vtype==='point'));
+  updateVtypeGuide(); updateLabels();
+  renderSegs(); onInput();
+  localStorage.removeItem('ss3-data');
+  toast('Form direset');
+}
 
-// ─── Init ───
-initTheme(); loadData(); onInput();
-if(window.innerWidth<=900){ document.querySelectorAll('[data-tab]').forEach(el=>el.classList.remove('tab-active')); document.querySelector('[data-tab="form"]').classList.add('tab-active'); }
+/* ═══ MAIN INPUT HANDLER ═══ */
+function onInput(){
+  updateStats(); buildPreview(); saveState();
+  if(document.getElementById('ai-box').classList.contains('on')) genAI();
+}
+
+/* ═══ TOAST ═══ */
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('on');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('on'),2300);
+}
 </script>
 </body>
 </html>
