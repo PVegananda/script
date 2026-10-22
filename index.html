@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShortScript — Naskah Video Pendek</title>
+<meta name="description" content="ShortScript Studio is a focused workspace for planning, refining, and exporting short-form video scripts.">
+<meta name="theme-color" content="#1a1916">
+<title>ShortScript Studio — Short-Form Video Script Planner</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -268,7 +270,7 @@ textarea{min-height:52px}
 <header>
   <div class="logo">
     <div class="logo-mark">SS</div>
-    <span>ShortScript</span>
+    <span>ShortScript Studio</span>
   </div>
   <div class="hdr-center gap-row">
     <button class="bico" id="lib-btn" title="Perpustakaan Naskah" onclick="toggleSidebar()">
@@ -1152,7 +1154,7 @@ body{font-family:-apple-system,'Segoe UI',Arial,sans-serif;font-size:10pt;color:
 </style></head><body>
 <div class="np"><button class="pb" onclick="window.print()">Simpan sebagai PDF</button><button class="cb" onclick="window.close()">Tutup</button></div>
 <div class="dh">
-  <div class="br">ShortScript &mdash; Naskah Video Pendek</div>
+  <div class="br">ShortScript Studio &mdash; Short-Form Video Script Planner</div>
   <div class="dt">${pe(judul)||'Naskah Video'}</div>
   <div class="dm">
     ${topik?`<span>Topik: <strong>${pe(topik)}</strong></span><span class="dot"></span>`:''}
@@ -1174,7 +1176,7 @@ ${sc2(T.mas.s,T.mas.e,'#6b21a8','#f5f3ff',cfg.masTitle,mas,'',null)}
 ${segsHtml}
 ${sc2(T.kes.s,T.kes.e,'#7c2d12','#fff7ed',cfg.kesTitle,kes,'',null)}
 ${sc2(T.cta.s,T.cta.e,'#1e3a5f','#eff6ff','Call to Action',cta,'',null)}
-<div class="df"><span>ShortScript</span><span>${dateStr}</span></div>
+<div class="df"><span>ShortScript Studio</span><span>${dateStr}</span></div>
 </body></html>`;
 
   const win=window.open('','_blank','width=960,height=720');
